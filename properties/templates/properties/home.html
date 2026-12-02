@@ -1,0 +1,93 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Omaha-area homes and meet CK Real Estate realtor Carlos Kosala.">
+  <title>CK Realestate | Omaha Homes</title>
+  <link rel="stylesheet" href="{% static "landing/landing.css" %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home">
+      <img src="{% static "landing/logo.png" %}" alt="CK Real Estate home">
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#listings">Listings</a>
+      <a href="#realtor">Realtor Profile</a>
+      <a href="#omaha">Omaha</a>
+    </nav>
+    <a class="button login" href="{% url 'admin:login' %}">Realtor Login</a>
+  </header>
+
+  <main id="home">
+    {% if logged_out %}<p role="status">You have been logged out.</p>{% endif %}
+    <h1 class="visually-hidden">CK Real Estate in Omaha</h1>
+    <img class="hero" src="{% static "landing/hero.png" %}" alt="Front of a two-story home at dusk">
+
+    <nav class="services" aria-label="Real estate services">
+      <a href="#listings">
+        <span class="service-icon search" aria-hidden="true"></span>
+        <strong>Search Properties</strong>
+        <span>Find homes that fit your needs.</span>
+      </a>
+      <a href="#omaha">
+        <span class="service-icon pin" aria-hidden="true"></span>
+        <strong>Great Neighborhoods</strong>
+        <span>Across the Omaha area.</span>
+      </a>
+      <a href="#realtor">
+        <span class="service-icon person" aria-hidden="true"></span>
+        <strong>Work with Experts</strong>
+        <span>Local realtor support.</span>
+      </a>
+    </nav>
+
+    <section class="panel" id="listings" aria-labelledby="featured-title">
+      <h2 id="featured-title">Featured Property</h2>
+      <p class="muted example-label">Sample Omaha listing</p>
+      <div class="featured">
+        <img src="{% static "landing/featured.png" %}" alt="Exterior of the sample featured home" loading="lazy">
+        <div>
+          <h3>123 Example Lane, Omaha, NE 68104</h3>
+          <p class="price">$285,000</p>
+          <p>3 beds <span class="divider">·</span> 2 baths <span class="divider">·</span> 2 garage spaces</p>
+          <p>Patio <span class="divider">·</span> Fireplace</p>
+          <p class="status">Available</p>
+          <details>
+            <summary class="button">View Full Details</summary>
+            <div class="property-details">
+              <p>A welcoming ranch in Benson with room to relax and entertain.</p>
+              <div class="photo-grid">
+                <img src="{% static "landing/living_room.jpg" %}" alt="Living room" loading="lazy">
+                <img src="{% static "landing/bedroom.jpg" %}" alt="Bedroom" loading="lazy">
+                <img src="{% static "landing/kitchen.jpg" %}" alt="Kitchen" loading="lazy">
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <div class="local-grid">
+      <section class="panel" id="realtor" aria-labelledby="realtor-title">
+        <h2 id="realtor-title">Meet Carlos Kosala</h2>
+        <p class="muted">Owner &amp; Realtor, CK Real Estate</p>
+        <p>Carlos helps Omaha-area buyers and sellers explore neighborhoods, compare homes, and discuss their real estate needs.</p>
+      </section>
+      <section class="panel omaha" id="omaha" aria-labelledby="omaha-title">
+        <img src="{% static "landing/omaha_hero.png" %}" alt="Omaha skyline" loading="lazy">
+        <div>
+          <h2 id="omaha-title">Experience Omaha</h2>
+          <p>Explore local events, family activities, attractions, and dining.</p>
+          <a href="https://www.visitomaha.com/">Explore the Omaha visitor guide</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>CK Real Estate · Omaha, Nebraska</footer>
+</body>
+</html>

@@ -2,25 +2,16 @@ from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import permission_required
 from django.conf import settings
-from django.http import HttpResponse
 from django.shortcuts import redirect, render
-from django.urls import reverse
 from django.views.static import serve
 
 from .forms import ListingForm
 
 
 def home(request):
-    logout_message = (
-        "<p role=\"status\">You have been logged out.</p>"
-        if request.GET.get("logged_out") == "1"
-        else ""
-    )
-    return HttpResponse(
-        "<h1>CK Realestate</h1><p>Local setup is working.</p>"
-        f"{logout_message}"
-        f'<a href="{reverse("admin:login")}">Realtor Login</a>'
-    )
+    return render(request, "properties/home.html", {
+        "logged_out": request.GET.get("logged_out") == "1",
+    })
 
 
 @staff_member_required

@@ -63,6 +63,18 @@ Django application for the CK Realestate project.
 Visit http://127.0.0.1:8000/.
 Admin login: http://127.0.0.1:8000/admin/.
 
+## Local test administrator
+
+With `DJANGO_DEBUG=True` in your local `.env`, run:
+
+```bash
+python manage.py migrate
+python manage.py seed_testadmin
+```
+
+Sign in at `/admin/login/` with username `testadmin` and password `12345678`.
+The command creates a local superuser and preserves existing accounts.
+
 ## Daily development
 
 Activate your virtual environment, then:
