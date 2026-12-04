@@ -47,28 +47,34 @@
 
     <section class="panel" id="listings" aria-labelledby="featured-title">
       <h2 id="featured-title">Featured Property</h2>
-      <p class="muted example-label">Sample Omaha listing</p>
+      {% if featured %}
       <div class="featured">
-        <img src="{% static "landing/featured.png" %}" alt="Exterior of the sample featured home" loading="lazy">
+        {% if featured.photo_1 %}
+        <img src="{{ featured.photo_1.url }}" alt="Exterior of {{ featured.address }}" loading="lazy">
+        {% endif %}
         <div>
-          <h3>123 Example Lane, Omaha, NE 68104</h3>
-          <p class="price">$285,000</p>
-          <p>3 beds <span class="divider">·</span> 2 baths <span class="divider">·</span> 2 garage spaces</p>
-          <p>Patio <span class="divider">·</span> Fireplace</p>
-          <p class="status">Available</p>
+          <h3>{{ featured.address }}</h3>
+          <p class="price">${{ featured.price|floatformat:"0" }}</p>
+          <p>{{ featured.features|default:"Property details available" }}</p>
+          <p class="status">{{ featured.get_status_display }}</p>
           <details>
             <summary class="button">View Full Details</summary>
             <div class="property-details">
-              <p>A welcoming ranch in Benson with room to relax and entertain.</p>
+              <p>{{ featured.description }}</p>
+              {% if featured.photo_2 or featured.photo_3 or featured.photo_4 %}
               <div class="photo-grid">
-                <img src="{% static "landing/living_room.jpg" %}" alt="Living room" loading="lazy">
-                <img src="{% static "landing/bedroom.jpg" %}" alt="Bedroom" loading="lazy">
-                <img src="{% static "landing/kitchen.jpg" %}" alt="Kitchen" loading="lazy">
+                {% if featured.photo_2 %}<img src="{{ featured.photo_2.url }}" alt="Additional view of {{ featured.address }}" loading="lazy">{% endif %}
+                {% if featured.photo_3 %}<img src="{{ featured.photo_3.url }}" alt="Additional view of {{ featured.address }}" loading="lazy">{% endif %}
+                {% if featured.photo_4 %}<img src="{{ featured.photo_4.url }}" alt="Additional view of {{ featured.address }}" loading="lazy">{% endif %}
               </div>
+              {% endif %}
             </div>
           </details>
         </div>
       </div>
+      {% else %}
+      <p class="muted">No featured property has been selected yet.</p>
+      {% endif %}
     </section>
 
     <div class="local-grid">

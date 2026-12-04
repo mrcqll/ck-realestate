@@ -18,4 +18,6 @@ class ListingForm(forms.ModelForm):
             "photo_2",
             "photo_3",
             "photo_4",
+            "is_public",
+            "is_featured",
         ]

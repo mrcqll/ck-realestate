@@ -1,6 +1,9 @@
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.core.files.base import ContentFile
+
+from properties.models import Listing
 
 
 class RealtorLoginTests(TestCase):
@@ -169,3 +172,69 @@ class RealtorLoginTests(TestCase):
         self.assertContains(response, 'id="site-name"')
         self.assertContains(response, 'href="/admin/"')
         self.assertContains(response, 'id="logout-form"')
+
+
+class FeaturedPropertyTests(TestCase):
+    def make_listing(self, address, **overrides):
+        values = {
+            "address": address,
+            "price": "285000.00",
+            "description": "A featured test property.",
+            "features": "Patio and fireplace",
+            "home_type": "HOUSE",
+            "neighborhood": "Benson",
+            "status": "AVAILABLE",
+            "is_public": True,
+            "is_featured": False,
+        }
+        values.update(overrides)
+        listing = Listing(**values)
+        listing.photo_1.save("test.jpg", ContentFile(b"test"), save=False)
+        listing.save()
+        return listing
+
+    def test_only_one_available_public_listing_can_be_featured(self):
+        first = self.make_listing("1 First Street", is_featured=True)
+        second = self.make_listing("2 Second Street", is_featured=True)
+
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertFalse(first.is_featured)
+        self.assertTrue(second.is_featured)
+        self.assertEqual(Listing.objects.filter(is_featured=True).count(), 1)
+
+    def test_ineligible_listing_cannot_remain_featured_and_no_replacement_is_automatic(self):
+        featured = self.make_listing("1 Featured Street", is_featured=True)
+        replacement = self.make_listing("2 Available Street")
+
+        featured.status = "PENDING"
+        featured.save()
+        featured.refresh_from_db()
+        replacement.refresh_from_db()
+
+        self.assertFalse(featured.is_featured)
+        self.assertFalse(replacement.is_featured)
+        self.assertEqual(Listing.objects.filter(is_featured=True).count(), 0)
+
+    def test_hidden_listing_cannot_be_featured(self):
+        listing = self.make_listing("3 Hidden Street", is_featured=True, is_public=False)
+        listing.refresh_from_db()
+        self.assertFalse(listing.is_featured)
+
+    def test_featured_listing_is_promoted_on_landing_page(self):
+        featured = self.make_listing("4 Landing Street", is_featured=True)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertContains(response, "Featured Property")
+        self.assertContains(response, featured.address)
+        self.assertContains(response, "Available")
+
+    def test_only_admin_change_controls_allow_feature_selection(self):
+        listing = self.make_listing("5 Admin Street")
+        response = self.client.post(reverse("admin:properties_listing_changelist"), {
+            "action": "N/A",
+            "_selected_action": str(listing.pk),
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("admin:login") + "?next="))
