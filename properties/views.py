@@ -6,11 +6,18 @@ from django.shortcuts import redirect, render
 from django.views.static import serve
 
 from .forms import ListingForm
+from .models import Listing
 
 
 def home(request):
+    featured = Listing.objects.filter(
+        is_featured=True,
+        status="AVAILABLE",
+        is_public=True,
+    ).first()
     return render(request, "properties/home.html", {
         "logged_out": request.GET.get("logged_out") == "1",
+        "featured": featured,
     })
 
 
