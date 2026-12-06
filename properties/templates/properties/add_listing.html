@@ -1,20 +1,68 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Add Listing - CK Real Estate</title>
-</head>
-<body>
-  <h1>Add New Listing</h1>
+{% extends "properties/base.html" %}
+{% block title %}{% if editing %}Edit Property{% else %}Add a New Property{% endif %} - CK Real Estate{% endblock %}
+{% block content %}
+  <h1>{% if editing %}Edit Property{% else %}Add a New Property{% endif %}</h1>
+  <p class="lead">
+    {% if editing %}
+      Update listing details. Leave a photo empty to keep the current one.
+    {% else %}
+      Complete listing details, choose whether to feature the listing, and upload four photographs.
+    {% endif %}
+  </p>
 
-  {% for message in messages %}
-    <p>{{ message }}</p>
-  {% endfor %}
-
-  <form method="post" enctype="multipart/form-data">
+  <form class="panel" method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save Listing</button>
+    {{ form.non_field_errors }}
+
+    <div class="grid">
+      <div class="span-6">{% include "properties/_field.html" with field=form.street_address %}</div>
+      <div class="span-3">{% include "properties/_field.html" with field=form.city %}</div>
+      <div class="span-3">{% include "properties/_field.html" with field=form.state %}</div>
+
+      <div class="span-3">{% include "properties/_field.html" with field=form.postal_code %}</div>
+      <div class="span-3">{% include "properties/_field.html" with field=form.price %}</div>
+      <div class="span-3">{% include "properties/_field.html" with field=form.property_type %}</div>
+      <div class="span-3">{% include "properties/_field.html" with field=form.neighborhood %}</div>
+
+      <div class="span-3">{% include "properties/_field.html" with field=form.status %}</div>
+      <div class="span-3">{% include "properties/_field.html" with field=form.bedrooms %}</div>
+      <div class="span-3">{% include "properties/_field.html" with field=form.bathrooms %}</div>
+      <div class="span-3">{% include "properties/_field.html" with field=form.garage_parking_spaces %}</div>
+    </div>
+
+    {% include "properties/_field.html" with field=form.description %}
+    {% include "properties/_field.html" with field=form.features %}
+
+    <label class="featured-box" for="{{ form.is_featured.id_for_label }}">
+      {{ form.is_featured }}
+      <strong>Feature This Property on Homepage</strong>
+      <small>(realtor can change this later when editing the listing)</small>
+    </label>
+    {{ form.is_featured.errors }}
+
+    <h2>Property Photographs — Exactly Four</h2>
+    <div class="photo-grid">
+      <div class="photo-card">
+        {% include "properties/_field.html" with field=form.photo_1 %}
+        {% include "properties/_field.html" with field=form.alt_1 %}
+      </div>
+      <div class="photo-card">
+        {% include "properties/_field.html" with field=form.photo_2 %}
+        {% include "properties/_field.html" with field=form.alt_2 %}
+      </div>
+      <div class="photo-card">
+        {% include "properties/_field.html" with field=form.photo_3 %}
+        {% include "properties/_field.html" with field=form.alt_3 %}
+      </div>
+      <div class="photo-card">
+        {% include "properties/_field.html" with field=form.photo_4 %}
+        {% include "properties/_field.html" with field=form.alt_4 %}
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-navy" href="{% url 'manage_listings' %}">Cancel / Return to List</a>
+      <button class="btn btn-teal" type="submit">{% if editing %}Save Changes{% else %}Add Property{% endif %}</button>
+    </div>
   </form>
-</body>
-</html>
+{% endblock %}

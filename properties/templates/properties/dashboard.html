@@ -1,0 +1,15 @@
+{% extends "properties/base.html" %}
+{% block title %}Realtor Dashboard - CK Real Estate{% endblock %}
+{% block content %}
+  <h1>Realtor Dashboard</h1>
+  <p class="lead">Manage your property listings and homepage feature selection.</p>
+  <div class="row">
+    <a class="btn btn-teal" href="{% url 'add_listing' %}">Add New Property</a>
+    <a class="btn btn-navy" href="{% url 'manage_listings' %}">Manage Listings</a>
+    <a class="btn btn-navy" href="#">Monthly Report</a>
+    <form method="post" action="{% url 'admin:logout' %}">
+      {% csrf_token %}
+      <button class="btn btn-outline" type="submit">Log Out</button>
+    </form>
+  </div>
+{% endblock %}
