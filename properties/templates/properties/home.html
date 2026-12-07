@@ -5,95 +5,310 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore Omaha-area homes and meet CK Real Estate realtor Carlos Kosala.">
-  <title>CK Realestate | Omaha Homes</title>
-  <link rel="stylesheet" href="{% static "landing/landing.css" %}">
+  <title>CK Real Estate | Omaha Homes</title>
+  <link rel="stylesheet" href="{% static 'landing/landing.css' %}">
 </head>
+
 <body>
+
   <header class="site-header">
     <a class="brand" href="#home">
-      <img src="{% static "landing/logo.png" %}" alt="CK Real Estate home">
+      <img src="{% static 'landing/logo.png' %}" alt="CK Real Estate home">
     </a>
+
     <nav aria-label="Main navigation">
       <a href="#home">Home</a>
       <a href="#listings">Listings</a>
       <a href="#realtor">Realtor Profile</a>
       <a href="#omaha">Omaha</a>
     </nav>
-    <a class="button login" href="{% url 'admin:login' %}">Realtor Login</a>
+
+    <a class="button login" href="{% url 'admin:login' %}">
+      Realtor Login
+    </a>
   </header>
 
   <main id="home">
-    {% if logged_out %}<p role="status">You have been logged out.</p>{% endif %}
-    <h1 class="visually-hidden">CK Real Estate in Omaha</h1>
-    <img class="hero" src="{% static "landing/hero.png" %}" alt="Front of a two-story home at dusk">
+
+    {% if logged_out %}
+      <p role="status">You have been logged out.</p>
+    {% endif %}
+
+    <!-- HERO BANNER -->
+
+    <section class="hero-banner">
+
+      <img class="hero"
+           src="{% static 'landing/hero.png' %}"
+           alt="Front of a two-story home at dusk">
+
+      <div class="hero-content">
+        <p class="hero-eyebrow">WELCOME TO CK REAL ESTATE</p>
+
+        <h1>Find Your Dream Home in Omaha</h1>
+
+        <p>Your trusted local real estate partner.</p>
+
+        <a class="button hero-button" href="#listings">
+          Explore Featured Property
+        </a>
+      </div>
+
+    </section>
+
+    <!-- REAL ESTATE SERVICES -->
 
     <nav class="services" aria-label="Real estate services">
+
       <a href="#listings">
         <span class="service-icon search" aria-hidden="true"></span>
         <strong>Search Properties</strong>
         <span>Find homes that fit your needs.</span>
       </a>
+
       <a href="#omaha">
         <span class="service-icon pin" aria-hidden="true"></span>
         <strong>Great Neighborhoods</strong>
         <span>Across the Omaha area.</span>
       </a>
+
       <a href="#realtor">
         <span class="service-icon person" aria-hidden="true"></span>
         <strong>Work with Experts</strong>
         <span>Local realtor support.</span>
       </a>
+
     </nav>
 
+    <!-- FEATURED PROPERTY -->
+
     <section class="panel" id="listings" aria-labelledby="featured-title">
+
       <h2 id="featured-title">Featured Property</h2>
+
       {% if featured %}
-      <div class="featured">
-        {% if featured.photo_1 %}
-        <img src="{{ featured.photo_1.url }}" alt="Exterior of {{ featured.address }}" loading="lazy">
-        {% endif %}
-        <div>
-          <h3>{{ featured.address }}</h3>
-          <p class="price">${{ featured.price|floatformat:"0" }}</p>
-          <p>{{ featured.features|default:"Property details available" }}</p>
-          <p class="status">{{ featured.get_status_display }}</p>
-          <details>
-            <summary class="button">View Full Details</summary>
-            <div class="property-details">
-              <p>{{ featured.description }}</p>
-              {% if featured.photo_2 or featured.photo_3 or featured.photo_4 %}
-              <div class="photo-grid">
-                {% if featured.photo_2 %}<img src="{{ featured.photo_2.url }}" alt="Additional view of {{ featured.address }}" loading="lazy">{% endif %}
-                {% if featured.photo_3 %}<img src="{{ featured.photo_3.url }}" alt="Additional view of {{ featured.address }}" loading="lazy">{% endif %}
-                {% if featured.photo_4 %}<img src="{{ featured.photo_4.url }}" alt="Additional view of {{ featured.address }}" loading="lazy">{% endif %}
-              </div>
-              {% endif %}
-            </div>
-          </details>
+
+      <div class="featured-final">
+
+        <!-- LEFT COLUMN -->
+
+        <div class="featured-left">
+
+          {% if featured.photo_1 %}
+
+          <img class="main-property-image"
+               src="{{ featured.photo_1.url }}"
+               alt="Exterior of {{ featured.address }}"
+               loading="lazy">
+
+          {% endif %}
+
+          <!-- HIDDEN INTERIOR PHOTOGRAPHS -->
+
+          <div class="interior-gallery"
+               id="interior-gallery"
+               hidden>
+
+            {% if featured.photo_2 %}
+            <img src="{{ featured.photo_2.url }}"
+                 alt="Additional property photograph 1"
+                 loading="lazy">
+            {% endif %}
+
+            {% if featured.photo_3 %}
+            <img src="{{ featured.photo_3.url }}"
+                 alt="Additional property photograph 2"
+                 loading="lazy">
+            {% endif %}
+
+            {% if featured.photo_4 %}
+            <img src="{{ featured.photo_4.url }}"
+                 alt="Additional property photograph 3"
+                 loading="lazy">
+            {% endif %}
+
+          </div>
+
         </div>
+
+        <!-- RIGHT COLUMN -->
+
+        <div class="featured-right">
+
+          <p class="listing-status">
+            {{ featured.get_status_display }}
+          </p>
+
+          <h3>{{ featured.address }}</h3>
+
+          <p class="price">
+            ${{ featured.price|floatformat:"0g" }}
+          </p>
+
+          <div class="property-highlights">
+
+            <h4>Property Highlights</h4>
+
+            <ul class="property-features">
+
+              {% for feature in featured.features.splitlines %}
+
+                {% if feature.strip %}
+                  <li>{{ feature }}</li>
+                {% endif %}
+
+              {% empty %}
+
+                <li>Property details available</li>
+
+              {% endfor %}
+
+            </ul>
+
+          </div>
+
+          <!-- DETAILS BUTTON -->
+
+          <button type="button"
+                  class="button details-toggle"
+                  id="details-toggle"
+                  aria-expanded="false"
+                  aria-controls="interior-gallery listing-description">
+
+            View Full Details &#9656;
+
+          </button>
+
+          <!-- HIDDEN PROPERTY DESCRIPTION -->
+
+          <div class="listing-description"
+               id="listing-description"
+               hidden>
+
+            <h4>About This Property</h4>
+
+            <p>
+              {{ featured.description|default:"Additional property information is not currently available."|linebreaksbr }}
+            </p>
+
+          </div>
+
+        </div>
+
       </div>
+
+      <!-- EXPAND AND COLLAPSE PROPERTY DETAILS -->
+
+      <script>
+        (function () {
+
+          const button =
+            document.getElementById("details-toggle");
+
+          const gallery =
+            document.getElementById("interior-gallery");
+
+          const description =
+            document.getElementById("listing-description");
+
+          button.addEventListener("click", function () {
+
+            const isOpen =
+              button.getAttribute("aria-expanded") === "true";
+
+            gallery.hidden = isOpen;
+            description.hidden = isOpen;
+
+            button.setAttribute(
+              "aria-expanded",
+              String(!isOpen)
+            );
+
+            button.textContent = isOpen
+              ? "View Full Details \u25B8"
+              : "Hide Full Details \u25BE";
+
+          });
+
+        })();
+      </script>
+
       {% else %}
-      <p class="muted">No featured property has been selected yet.</p>
+
+      <!-- NO FEATURED PROPERTY -->
+
+      <div class="property-empty">
+
+        <h3>Featured homes coming soon</h3>
+
+        <p class="muted">
+          Please check back for featured properties in the Omaha area.
+        </p>
+
+        <a class="button" href="#realtor">
+          Meet Your Local Realtor
+        </a>
+
+      </div>
+
       {% endif %}
+
     </section>
 
+    <!-- REALTOR AND OMAHA INFORMATION -->
+
     <div class="local-grid">
-      <section class="panel" id="realtor" aria-labelledby="realtor-title">
+
+      <section class="panel"
+               id="realtor"
+               aria-labelledby="realtor-title">
+
         <h2 id="realtor-title">Meet Carlos Kosala</h2>
-        <p class="muted">Owner &amp; Realtor, CK Real Estate</p>
-        <p>Carlos helps Omaha-area buyers and sellers explore neighborhoods, compare homes, and discuss their real estate needs.</p>
+
+        <p class="muted">
+          Owner &amp; Realtor, CK Real Estate
+        </p>
+
+        <p>
+          Carlos helps Omaha-area buyers and sellers explore
+          neighborhoods, compare homes, and discuss their
+          real estate needs.
+        </p>
+
       </section>
-      <section class="panel omaha" id="omaha" aria-labelledby="omaha-title">
-        <img src="{% static "landing/omaha_hero.png" %}" alt="Omaha skyline" loading="lazy">
+
+      <section class="panel omaha"
+               id="omaha"
+               aria-labelledby="omaha-title">
+
+        <img src="{% static 'landing/omaha_hero.png' %}"
+             alt="Omaha skyline"
+             loading="lazy">
+
         <div>
+
           <h2 id="omaha-title">Experience Omaha</h2>
-          <p>Explore local events, family activities, attractions, and dining.</p>
-          <a href="https://www.visitomaha.com/">Explore the Omaha visitor guide</a>
+
+          <p>
+            Explore local events, family activities,
+            attractions, and dining.
+          </p>
+
+          <a href="https://www.visitomaha.com/">
+            Explore the Omaha visitor guide
+          </a>
+
         </div>
+
       </section>
+
     </div>
+
   </main>
 
-  <footer>CK Real Estate · Omaha, Nebraska</footer>
+  <footer>
+    CK Real Estate &middot; Omaha, Nebraska
+  </footer>
+
 </body>
 </html>

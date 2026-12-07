@@ -113,7 +113,7 @@ class RealtorLoginTests(TestCase):
         self.assertContains(response, 'name="csrfmiddlewaretoken"')
 
     def test_public_home_remains_available(self):
-        self.assertContains(self.client.get(reverse("home")), "CK Realestate")
+        self.assertContains(self.client.get(reverse("home")), "CK Real Estate")
 
     def test_logout_control_is_consistent_across_admin_sections(self):
         from django.contrib.auth.models import Permission

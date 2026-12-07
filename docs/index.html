@@ -4,88 +4,298 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore Omaha-area homes and meet CK Real Estate realtor Carlos Kosala.">
-  <title>CK Realestate | Omaha Homes</title>
+
+  <title>CK Real Estate | Omaha Homes</title>
+
   <link rel="stylesheet" href="static/landing/landing.css">
 </head>
+
 <body>
+
+  <!-- WEBSITE HEADER -->
+
   <header class="site-header">
+
     <a class="brand" href="#home">
-      <img src="static/landing/logo.png" alt="CK Real Estate home">
+      <img src="static/landing/logo.png"
+           alt="CK Real Estate home">
     </a>
+
     <nav aria-label="Main navigation">
       <a href="#home">Home</a>
       <a href="#listings">Listings</a>
       <a href="#realtor">Realtor Profile</a>
       <a href="#omaha">Omaha</a>
     </nav>
-    <a class="button login" href="https://ck-realestate.onrender.com/admin/login/">Realtor Login</a>
+
+    <a class="button login"
+       href="https://ck-realestate.onrender.com/admin/login/">
+      Realtor Login
+    </a>
+
   </header>
 
   <main id="home">
-    <h1 class="visually-hidden">CK Real Estate in Omaha</h1>
-    <img class="hero" src="static/landing/hero.png" alt="Front of a two-story home at dusk">
+
+    <!-- PROFESSIONAL HERO BANNER -->
+
+    <section class="hero-banner">
+
+      <img class="hero"
+           src="static/landing/hero.png"
+           alt="Front of a two-story home at dusk">
+
+      <div class="hero-content">
+
+        <p class="hero-eyebrow">
+          WELCOME TO CK REAL ESTATE
+        </p>
+
+        <h1>Find Your Dream Home in Omaha</h1>
+
+        <p>Your trusted local real estate partner.</p>
+
+        <a class="button hero-button" href="#listings">
+          Explore Featured Property
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- REAL ESTATE SERVICES -->
 
     <nav class="services" aria-label="Real estate services">
+
       <a href="#listings">
-        <span class="service-icon search" aria-hidden="true"></span>
+        <span class="service-icon search"
+              aria-hidden="true"></span>
         <strong>Search Properties</strong>
         <span>Find homes that fit your needs.</span>
       </a>
+
       <a href="#omaha">
-        <span class="service-icon pin" aria-hidden="true"></span>
+        <span class="service-icon pin"
+              aria-hidden="true"></span>
         <strong>Great Neighborhoods</strong>
         <span>Across the Omaha area.</span>
       </a>
+
       <a href="#realtor">
-        <span class="service-icon person" aria-hidden="true"></span>
+        <span class="service-icon person"
+              aria-hidden="true"></span>
         <strong>Work with Experts</strong>
         <span>Local realtor support.</span>
       </a>
+
     </nav>
 
-    <section class="panel" id="listings" aria-labelledby="featured-title">
+    <!-- FEATURED PROPERTY -->
+
+    <section class="panel"
+             id="listings"
+             aria-labelledby="featured-title">
+
       <h2 id="featured-title">Featured Property</h2>
-      <p class="muted example-label">Sample Omaha listing</p>
-      <div class="featured">
-        <img src="static/landing/featured.png" alt="Exterior of the sample featured home" loading="lazy">
-        <div>
-          <h3>123 Example Lane, Omaha, NE 68104</h3>
-          <p class="price">$285,000</p>
-          <p>3 beds <span class="divider">·</span> 2 baths <span class="divider">·</span> 2 garage spaces</p>
-          <p>Patio <span class="divider">·</span> Fireplace</p>
-          <p class="status">Available</p>
-          <details>
-            <summary class="button">View Full Details</summary>
-            <div class="property-details">
-              <p>A welcoming ranch in Benson with room to relax and entertain.</p>
-              <div class="photo-grid">
-                <img src="static/landing/living_room.jpg" alt="Living room" loading="lazy">
-                <img src="static/landing/bedroom.jpg" alt="Bedroom" loading="lazy">
-                <img src="static/landing/kitchen.jpg" alt="Kitchen" loading="lazy">
-              </div>
-            </div>
-          </details>
+
+      <p class="muted example-label">
+        Sample Omaha listing
+      </p>
+
+      <div class="featured-final">
+
+        <!-- LEFT COLUMN: PROPERTY PHOTOGRAPHS -->
+
+        <div class="featured-left">
+
+          <img class="main-property-image"
+               src="static/landing/maple_house.png"
+               alt="Exterior of the sample home at 123 Maple Street"
+               loading="lazy">
+
+          <!-- HIDDEN INTERIOR PHOTOGRAPHS -->
+
+          <div class="interior-gallery"
+               id="interior-gallery"
+               hidden>
+
+            <img src="static/landing/maple_living_room.png"
+                 alt="Modern living room"
+                 loading="lazy">
+
+            <img src="static/landing/maple_kitchen.png"
+                 alt="Modern kitchen with island seating"
+                 loading="lazy">
+
+            <img src="static/landing/maple_bedroom.png"
+                 alt="Contemporary bedroom"
+                 loading="lazy">
+
+          </div>
+
         </div>
+
+        <!-- RIGHT COLUMN: PROPERTY INFORMATION -->
+
+        <div class="featured-right">
+
+          <p class="listing-status">Available</p>
+
+          <h3>123 Maple Street, Omaha, NE 68106</h3>
+
+          <p class="price">$380,000</p>
+
+          <div class="property-highlights">
+
+            <h4>Property Highlights</h4>
+
+            <ul class="property-features">
+
+              <li>4 bedrooms</li>
+              <li>3 bathrooms</li>
+              <li>2,400 square feet</li>
+              <li>Modern kitchen</li>
+              <li>Two-car garage</li>
+              <li>Large backyard</li>
+              <li>Central heating and air conditioning</li>
+              <li>Hardwood flooring</li>
+              <li>Energy-efficient appliances</li>
+
+            </ul>
+
+          </div>
+
+          <!-- VIEW FULL DETAILS BUTTON -->
+
+          <button type="button"
+                  class="button details-toggle"
+                  id="details-toggle"
+                  aria-expanded="false"
+                  aria-controls="interior-gallery listing-description">
+
+            View Full Details &#9656;
+
+          </button>
+
+          <!-- HIDDEN PROPERTY DESCRIPTION -->
+
+          <div class="listing-description"
+               id="listing-description"
+               hidden>
+
+            <h4>About This Property</h4>
+
+            <p>
+              Beautiful modern family home located in a quiet
+              neighborhood in Omaha, Nebraska. This spacious
+              property offers four bedrooms, three bathrooms,
+              a modern kitchen, a large living room, and a
+              beautiful backyard. Conveniently located near
+              schools, shopping centers, and recreational
+              facilities. Recently renovated with upgraded
+              kitchen appliances and new hardwood flooring.
+            </p>
+
+          </div>
+
+        </div>
+
       </div>
+
     </section>
 
+    <!-- REALTOR AND OMAHA INFORMATION -->
+
     <div class="local-grid">
-      <section class="panel" id="realtor" aria-labelledby="realtor-title">
+
+      <section class="panel"
+               id="realtor"
+               aria-labelledby="realtor-title">
+
         <h2 id="realtor-title">Meet Carlos Kosala</h2>
-        <p class="muted">Owner &amp; Realtor, CK Real Estate</p>
-        <p>Carlos helps Omaha-area buyers and sellers explore neighborhoods, compare homes, and discuss their real estate needs.</p>
+
+        <p class="muted">
+          Owner &amp; Realtor, CK Real Estate
+        </p>
+
+        <p>
+          Carlos helps Omaha-area buyers and sellers
+          explore neighborhoods, compare homes,
+          and discuss their real estate needs.
+        </p>
+
       </section>
-      <section class="panel omaha" id="omaha" aria-labelledby="omaha-title">
-        <img src="static/landing/omaha_hero.png" alt="Omaha skyline" loading="lazy">
+
+      <section class="panel omaha"
+               id="omaha"
+               aria-labelledby="omaha-title">
+
+        <img src="static/landing/omaha_hero.png"
+             alt="Omaha skyline"
+             loading="lazy">
+
         <div>
+
           <h2 id="omaha-title">Experience Omaha</h2>
-          <p>Explore local events, family activities, attractions, and dining.</p>
-          <a href="https://www.visitomaha.com/">Explore the Omaha visitor guide</a>
+
+          <p>
+            Explore local events, family activities,
+            attractions, and dining.
+          </p>
+
+          <a href="https://www.visitomaha.com/">
+            Explore the Omaha visitor guide
+          </a>
+
         </div>
+
       </section>
+
     </div>
+
   </main>
 
-  <footer>CK Real Estate · Omaha, Nebraska</footer>
+  <!-- WEBSITE FOOTER -->
+
+  <footer>
+    CK Real Estate &middot; Omaha, Nebraska
+  </footer>
+
+  <!-- EXPAND AND COLLAPSE PROPERTY DETAILS -->
+
+  <script>
+    (function () {
+
+      const button =
+        document.getElementById("details-toggle");
+
+      const gallery =
+        document.getElementById("interior-gallery");
+
+      const description =
+        document.getElementById("listing-description");
+
+      button.addEventListener("click", function () {
+
+        const isOpen =
+          button.getAttribute("aria-expanded") === "true";
+
+        gallery.hidden = isOpen;
+        description.hidden = isOpen;
+
+        button.setAttribute(
+          "aria-expanded",
+          String(!isOpen)
+        );
+
+        button.textContent = isOpen
+          ? "View Full Details \u25B8"
+          : "Hide Full Details \u25BE";
+
+      });
+
+    })();
+  </script>
+
 </body>
 </html>
