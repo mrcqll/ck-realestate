@@ -1,0 +1,58 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'properties/css/realtor_admin.css' %}">
+{% endblock %}
+
+{% block title %}{% if add %}Add a New Property{% else %}Edit Property{% endif %} | {{ site_title }}{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a>
+  &rsaquo; {% if add %}Add listing{% else %}Edit listing{% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <header class="realtor-property-heading">
+    {% if add %}
+    <h1>Add a New Property</h1>
+    <p>Enter the property details, photos, availability, and homepage feature selection.</p>
+    {% else %}
+    <h1>Edit Property</h1>
+    <p>Update listing details, status, public visibility, and homepage feature selection.</p>
+    {% endif %}
+  </header>
+
+  {% if change and not is_popup %}
+  <ul class="object-tools">{% block object-tools-items %}{% change_form_object_tools %}{% endblock %}</ul>
+  {% endif %}
+
+  <form class="realtor-property-form" {% if has_file_field %}enctype="multipart/form-data"{% endif %} {% if form_url %}action="{{ form_url }}"{% endif %} method="post" id="{{ opts.model_name }}_form" novalidate>
+    {% csrf_token %}
+    {% if is_popup %}<input type="hidden" name="{{ is_popup_var }}" value="1">{% endif %}
+    {% if to_field %}<input type="hidden" name="{{ to_field }}" value="{{ to_field }}">{% endif %}
+
+    {% if errors %}
+      <p class="errornote">Please correct the errors below.</p>
+      {{ adminform.form.non_field_errors }}
+    {% endif %}
+
+    {% block field_sets %}
+      {% for fieldset in adminform %}
+        {% include "admin/includes/fieldset.html" with heading_level=2 prefix="fieldset" id_prefix=0 id_suffix=forloop.counter0 %}
+      {% endfor %}
+    {% endblock %}
+
+    {% block after_field_sets %}{% endblock %}
+    {% for inline_admin_formset in inline_admin_formsets %}{% include inline_admin_formset.opts.template %}{% endfor %}
+    {% block after_related_objects %}{% endblock %}
+    {% block submit_buttons_bottom %}{% submit_row %}{% endblock %}
+  </form>
+</div>
+{% endblock %}

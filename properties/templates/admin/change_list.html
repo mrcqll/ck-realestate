@@ -1,0 +1,102 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'properties/css/realtor_admin.css' %}">
+<link rel="stylesheet" href="{% static 'admin/css/changelists.css' %}">
+{% if cl.formset or action_form %}<script src="{% url 'admin:jsi18n' %}"></script>{% endif %}
+{{ media.css }}
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+{{ media.js }}
+<script src="{% static 'admin/js/filters.js' %}" defer></script>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} change-list{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <div class="realtor-manage-heading">
+    <div>
+      <h1>Manage Property Listings</h1>
+      <p>Edit property details, feature a property on the homepage, or remove a listing.</p>
+    </div>
+    {% if has_add_permission %}
+      <a class="realtor-primary-button realtor-add-button" href="{% url 'admin:properties_listing_add' %}">Add New Property</a>
+    {% endif %}
+  </div>
+
+  {% if cl.formset and cl.formset.errors %}
+    <p class="errornote">Please correct the errors below.</p>
+    {{ cl.formset.non_form_errors }}
+  {% endif %}
+
+  <div class="module{% if cl.has_filters %} filtered{% endif %}" id="changelist">
+    <div class="changelist-form-container">
+      {% block search %}{% search_form cl %}{% endblock %}
+      {% if cl.date_hierarchy %}{% date_hierarchy cl %}{% endif %}
+
+      <form id="changelist-form" method="post"{% if cl.formset and cl.formset.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>
+        {% csrf_token %}
+        {% if cl.formset %}<div>{{ cl.formset.management_form }}</div>{% endif %}
+
+        {% if action_form and actions_on_top and cl.show_admin_actions %}
+          <div class="realtor-bulk-actions">
+            {{ action_form.action }}
+            <button type="submit" name="index" value="0">Apply</button>
+          </div>
+        {% endif %}
+
+        <div class="realtor-listings" aria-label="Property listings">
+          {% for listing in cl.result_list %}
+            <article class="realtor-listing-card">
+              {% if listing.photo_1 %}
+                <img class="realtor-listing-image" src="{{ listing.photo_1.url }}" alt="{{ listing.address }}">
+              {% else %}
+                <div class="realtor-listing-image realtor-listing-placeholder" aria-hidden="true">CK</div>
+              {% endif %}
+
+              <div class="realtor-listing-content">
+                <div class="realtor-listing-title-row">
+                  <h2>{{ listing.address }}</h2>
+                  {% if listing.is_featured %}<span class="realtor-featured-badge">Featured</span>{% endif %}
+                </div>
+                <p class="realtor-listing-price">${{ listing.price|floatformat:"0" }}</p>
+                <p class="realtor-listing-meta">
+                  {{ listing.get_home_type_display }}
+                  {% if listing.neighborhood %}<span aria-hidden="true"> · </span>{{ listing.neighborhood }}{% endif %}
+                </p>
+                <p class="realtor-status realtor-status-{{ listing.status|lower }}">{{ listing.get_status_display }}</p>
+
+                <div class="realtor-listing-actions">
+                  <a class="realtor-edit-action" href="{% url 'admin:properties_listing_change' listing.pk %}">Edit</a>
+                  <label class="realtor-feature-action">
+                    <input type="checkbox" name="_selected_action" value="{{ listing.pk }}">
+                    <span>Select to Feature</span>
+                  </label>
+                  <a class="realtor-remove-action" href="{% url 'admin:properties_listing_delete' listing.pk %}">Remove</a>
+                </div>
+              </div>
+            </article>
+          {% empty %}
+            <p class="realtor-empty-listings">No property listings have been added.</p>
+          {% endfor %}
+        </div>
+
+        {% if action_form and actions_on_bottom and cl.show_admin_actions %}{% admin_actions %}{% endif %}
+        {% pagination cl %}
+      </form>
+    </div>
+
+    {% if cl.has_filters %}
+      <div id="changelist-filter">
+        <h2 id="changelist-filter-header">Filter</h2>
+        {% for spec in cl.filter_specs %}{% admin_list_filter cl spec %}{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

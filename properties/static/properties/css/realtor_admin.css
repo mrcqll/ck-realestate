@@ -1,0 +1,474 @@
+/* CK Real Estate realtor-admin theme */
+:root {
+  --ck-navy: #082b67;
+  --ck-blue: #173f91;
+  --ck-teal: #087b73;
+  --ck-yellow: #ffd400;
+  --ck-ink: #091a3e;
+  --ck-muted: #60728a;
+  --ck-border: #b9c8dc;
+}
+
+body.realtor-admin,
+body.realtor-admin #container,
+body.realtor-admin #main { background: #eef3f8; }
+
+body.realtor-admin #header {
+  height: auto;
+  min-height: 68px;
+  padding: 10px clamp(16px, 4vw, 64px);
+  background: var(--ck-navy);
+  display: flex;
+  align-items: center;
+  border: 0;
+}
+
+body.realtor-admin #branding { display: flex; align-items: center; }
+body.realtor-admin .realtor-admin-brand { display: inline-flex; align-items: center; height: 68px; }
+body.realtor-admin .realtor-admin-brand img { display: block; height: 68px; width: auto; max-width: 220px; object-fit: contain; }
+body.realtor-admin #branding #site-name { margin: 0; }
+body.realtor-admin #branding #site-name a {
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+body.realtor-admin #branding #site-name a::before { display: none; }
+body.realtor-admin #user-tools { margin-left: auto; color: #fff; }
+body.realtor-admin #user-tools a { color: #fff; }
+body.realtor-admin #logout-form button {
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 13px;
+  background: var(--ck-yellow);
+  color: var(--ck-navy);
+  font-weight: 800;
+}
+
+body.realtor-admin .breadcrumbs {
+  background: #fff;
+  border-bottom: 1px solid #dbe4ef;
+  color: #111;
+  font-weight: 700;
+}
+body.realtor-admin .breadcrumbs a {
+  color: #111;
+  font-weight: 800;
+}
+
+body.realtor-admin #content {
+  max-width: 1180px;
+  margin: 28px auto 70px;
+  padding: 28px clamp(18px, 4vw, 42px);
+  border: 1px solid #dbe4ef;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(8,43,103,.08);
+}
+body.realtor-admin #content h1 { color: var(--ck-ink); font-size: 2.15rem; }
+
+.realtor-dashboard {
+  min-height: 430px;
+  width: 100%;
+}
+.realtor-dashboard h1 { margin: 0 0 8px; }
+.realtor-dashboard > p { margin: 0 0 22px; color: var(--ck-ink); }
+.realtor-dashboard-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.realtor-dashboard-actions a,
+.realtor-dashboard-actions button,
+.realtor-primary-button,
+.realtor-secondary-button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: 1px solid var(--ck-border);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ck-blue);
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.realtor-dashboard-actions .add { background: var(--ck-teal); border-color: var(--ck-teal); color: #fff; }
+.realtor-dashboard-actions .manage { background: var(--ck-blue); border-color: var(--ck-blue); color: #fff; }
+.realtor-dashboard-actions form { margin: 0; }
+.realtor-dashboard-actions .logout { background: #fff; color: var(--ck-blue); }
+
+.realtor-property-form {
+  margin-top: 20px;
+  border: 1px solid #b6c7db;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.realtor-property-form .field-box,
+.realtor-property-form .form-row { background: #fff; }
+.realtor-property-form fieldset { margin: 0; border: 0; }
+.realtor-property-form .module { margin: 0; }
+.realtor-property-form .form-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  color: #111;
+}
+.realtor-property-form .form-row > div { margin: 0; }
+.realtor-property-form label,
+.realtor-property-form .help,
+.realtor-property-form .readonly,
+.realtor-property-form input,
+.realtor-property-form select,
+.realtor-property-form textarea,
+.realtor-property-form option { color: #111 !important; }
+.realtor-property-form .checkbox-row {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  margin: 4px 0;
+  padding: 8px 12px;
+  border: 1px solid #d5dfeb;
+  border-radius: 6px;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+}
+.realtor-property-form .checkbox-row .flex-container {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.realtor-property-heading h1,
+.realtor-property-heading p { color: #111; }
+.realtor-property-form .form-row { padding: 12px 16px; }
+.realtor-property-form .form-row > div { min-width: 0; }
+.realtor-property-form input[type="text"],
+.realtor-property-form input[type="number"],
+.realtor-property-form input[type="email"],
+.realtor-property-form input[type="password"],
+.realtor-property-form input[type="file"],
+.realtor-property-form select,
+.realtor-property-form textarea {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid #aebfd3;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: #fff;
+}
+.realtor-property-form textarea { min-height: 110px; }
+.realtor-property-form .submit-row {
+  min-height: 72px;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 14px 16px;
+  background: #f4f7fb;
+}
+.realtor-property-form .submit-row input,
+.realtor-property-form .submit-row a,
+.realtor-property-form .submit-row button {
+  min-height: 44px;
+  border-radius: 7px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+}
+.realtor-property-form .submit-row input.default {
+  border: 1px solid #173f91;
+  background: #173f91;
+  color: #fff;
+}
+.realtor-property-form .submit-row input[name="_addanother"] {
+  border: 1px solid #ffd400;
+  background: #ffd400;
+  color: #082b67;
+}
+.realtor-property-form .submit-row input[name="_continue"] {
+  border: 1px solid #173f91;
+  background: #fff;
+  color: #173f91;
+}
+.realtor-property-form .submit-row input.default:hover { background: #0d2f70; }
+.realtor-property-form .submit-row input[name="_addanother"]:hover { background: #ffed70; }
+.realtor-property-form .submit-row input[name="_continue"]:hover { background: #eef4fa; }
+.realtor-property-form .submit-row input:focus-visible {
+  outline: 3px solid #087b73;
+  outline-offset: 3px;
+}
+
+body.realtor-admin.change-list #changelist {
+  margin-top: 18px;
+  border: 0;
+  background: transparent;
+}
+body.realtor-admin.change-list #changelist .changelist-form-container { display: block; }
+body.realtor-admin.change-list #changelist-filter { border: 1px solid #dbe4ef; border-radius: 8px; background: #fff; }
+body.realtor-admin.change-list #searchbar { border: 1px solid var(--ck-border); border-radius: 7px; }
+body.realtor-admin.change-list #changelist-form { margin-top: 12px; }
+body.realtor-admin.change-list #result_list {
+  width: 100%;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0 14px;
+}
+body.realtor-admin.change-list #result_list tbody tr {
+  background: #fff;
+  box-shadow: 0 0 0 1px #dbe4ef;
+}
+body.realtor-admin.change-list #result_list tbody td,
+body.realtor-admin.change-list #result_list tbody th {
+  border: 0;
+  padding: 18px 16px;
+}
+body.realtor-admin.change-list #result_list tbody tr td:first-child,
+body.realtor-admin.change-list #result_list tbody tr th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+body.realtor-admin.change-list #result_list tbody tr td:last-child { border-radius: 0 8px 8px 0; }
+body.realtor-admin.change-list .field-featured_label strong {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #fff1a8;
+  color: #5f5018;
+}
+body.realtor-admin.change-list .paginator { border: 0; }
+
+.realtor-manage-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.realtor-manage-heading p { color: var(--ck-muted); }
+.realtor-add-button {
+  background: var(--ck-teal) !important;
+  border-color: var(--ck-teal) !important;
+  color: #fff !important;
+}
+
+/* Screenshot 6b dashboard layout */
+body.realtor-dashboard-page #container,
+body.realtor-dashboard-page #main,
+body.realtor-dashboard-page #content { background: #fff; }
+body.realtor-dashboard-page #header {
+  height: 72px;
+  min-height: 72px;
+  padding: 0 22px;
+  background: #082b67;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 220px;
+  align-items: center;
+}
+body.realtor-dashboard-page #header #branding {
+  height: 72px;
+  grid-column: 1;
+  justify-self: start;
+}
+body.realtor-dashboard-page #header #user-tools {
+  grid-column: 2 / 4;
+  width: 100%;
+  justify-content: end;
+}
+body.realtor-dashboard-page #header #branding { height: 72px; }
+body.realtor-dashboard-page #header #branding #site-name { display: none; }
+body.realtor-dashboard-page .realtor-mockup-brand { display: block; height: 54px; }
+body.realtor-dashboard-page .realtor-mockup-brand img { height: 54px; width: auto; }
+body.realtor-dashboard-page #header #user-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  height: 72px;
+  margin-left: auto;
+  padding: 0;
+}
+body.realtor-dashboard-page .realtor-mockup-nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+body.realtor-dashboard-page .realtor-mockup-nav a { color: #fff; font-size: .78rem; font-weight: 800; text-decoration: none; }
+body.realtor-dashboard-page .realtor-mockup-nav a:hover { color: var(--ck-yellow); }
+body.realtor-dashboard-page .realtor-mockup-login {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 5px;
+  background: var(--ck-yellow);
+  color: var(--ck-navy) !important;
+  font-size: .78rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+body.realtor-dashboard-page #main { min-height: 435px; }
+body.realtor-dashboard-page #content {
+  max-width: none;
+  width: 100%;
+  min-height: 435px;
+  margin: 0;
+  padding: 18px 22px 80px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body.realtor-dashboard-page .realtor-dashboard { min-height: 330px; }
+body.realtor-dashboard-page .realtor-dashboard h1 {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+body.realtor-dashboard-page .realtor-dashboard > p {
+  margin: 0 0 12px;
+  color: var(--ck-muted);
+  font-size: .72rem;
+}
+body.realtor-dashboard-page .realtor-dashboard-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+body.realtor-dashboard-page .realtor-dashboard-actions a,
+body.realtor-dashboard-page .realtor-dashboard-actions button {
+  min-height: 28px;
+  border: 0;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: .68rem;
+  line-height: 1;
+}
+body.realtor-dashboard-page .realtor-dashboard-actions .add { background: #087b73; color: #fff; }
+body.realtor-dashboard-page .realtor-dashboard-actions .manage,
+body.realtor-dashboard-page .realtor-dashboard-actions .report,
+body.realtor-dashboard-page .realtor-dashboard-actions .logout { background: #173f91; color: #fff; }
+.realtor-mockup-footer {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-top: 1px solid #edf1f5;
+  color: var(--ck-muted);
+  font-size: .72rem;
+  text-align: center;
+}
+
+/* Mockup-focused layout adjustments */
+body.realtor-admin #nav-sidebar,
+body.realtor-admin #toggle-nav-sidebar { display: none !important; }
+body.realtor-admin #content { margin-left: auto; margin-right: auto; }
+body.realtor-admin #main { grid-template-columns: minmax(0, 1fr) !important; }
+body.realtor-admin #content h1:first-of-type { margin-top: 0; }
+body.realtor-admin.dashboard #content { max-width: 1180px; }
+body.realtor-admin.dashboard #content-main { max-width: none; }
+
+.realtor-property-heading {
+  margin: 0 0 18px;
+  padding: 18px 20px;
+  border-left: 5px solid var(--ck-teal);
+  border-radius: 8px;
+  background: #f3f7fb;
+}
+.realtor-property-heading h1 { margin: 0 0 4px; }
+.realtor-property-heading p { margin: 0; color: var(--ck-muted); }
+.realtor-property-form fieldset h2 { margin: 0; padding: 12px 16px; background: #eef4fa; color: var(--ck-navy); font-size: 1.05rem; }
+.realtor-property-form .form-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  color: #111;
+}
+.realtor-property-form .form-row > div { margin: 0; }
+
+.realtor-listing-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 18px;
+  border: 1px solid #d6e0ec;
+  border-radius: 9px;
+  background: #fff;
+}
+.realtor-listing-card-title { font-size: 1.05rem; font-weight: 800; }
+.realtor-featured-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #fff1a8;
+  color: #5f5018;
+  font-size: .9rem;
+}
+.realtor-listing-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.realtor-listing-card-actions a,
+.realtor-listing-card-actions button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid #b8c7d9;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ck-blue);
+  font-weight: 800;
+  text-decoration: none;
+}
+.realtor-listing-card-actions .edit { background: var(--ck-blue); color: #fff; }
+.realtor-listing-card-actions .remove { color: #8b241f; }
+.realtor-listing-image { width: 180px; height: 110px; object-fit: cover; border-radius: 8px; }
+
+.realtor-property-form .aligned label { font-weight: 800; }
+.realtor-property-form .form-row { border-bottom: 1px solid #edf1f6; }
+.realtor-property-form .checkbox-row { background: #fff9d9; }
+
+/* Realtor manage-listings cards */
+body.realtor-admin.change-list #result_list { display: none; }
+.realtor-bulk-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.realtor-bulk-actions select { min-height: 40px; border: 1px solid var(--ck-border); border-radius: 6px; background: #fff; }
+.realtor-bulk-actions button { min-height: 40px; border: 0; border-radius: 6px; padding: 8px 14px; background: var(--ck-blue); color: #fff; font-weight: 800; }
+.realtor-listings { display: grid; gap: 14px; }
+.realtor-listing-card { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px; align-items: center; min-height: 150px; padding: 16px; border: 1px solid #d6e0ec; border-radius: 10px; background: #fff; box-shadow: 0 2px 8px rgba(8,43,103,.05); }
+.realtor-listing-image { width: 210px; height: 118px; border-radius: 8px; object-fit: cover; }
+.realtor-listing-placeholder { display: grid; place-items: center; background: #dce7f4; color: var(--ck-navy); font-size: 2rem; font-weight: 900; }
+.realtor-listing-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.realtor-listing-title-row h2 { margin: 0; color: var(--ck-ink); font-size: 1.15rem; }
+.realtor-featured-badge { padding: 4px 9px; border-radius: 999px; background: #fff1a8; color: #5f5018; font-size: .82rem; font-weight: 800; }
+.realtor-listing-price { margin: 6px 0 2px; color: #08723c; font-size: 1.35rem; font-weight: 800; }
+.realtor-listing-meta { margin: 2px 0; color: var(--ck-muted); }
+.realtor-status { margin: 5px 0 9px; font-weight: 800; }
+.realtor-status-available { color: #08723c; }
+.realtor-status-pending { color: #9a6900; }
+.realtor-status-sold { color: #8b241f; }
+.realtor-listing-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.realtor-listing-actions a, .realtor-feature-action { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border: 1px solid #b8c7d9; border-radius: 6px; background: #fff; color: var(--ck-blue); font-weight: 800; text-decoration: none; }
+.realtor-edit-action { background: var(--ck-blue) !important; color: #fff !important; }
+.realtor-remove-action { color: #8b241f !important; }
+.realtor-empty-listings { padding: 24px; text-align: center; }
+
+@media (max-width: 760px) {
+  body.realtor-admin #header { flex-wrap: wrap; padding: 10px 16px; }
+  body.realtor-admin #user-tools { width: 100%; margin: 8px 0 0; }
+  body.realtor-admin #content { margin: 16px; padding: 18px; }
+  body.realtor-admin #content h1 { font-size: 1.55rem; }
+  .realtor-dashboard-actions { display: grid; }
+  .realtor-dashboard-actions a,
+  .realtor-dashboard-actions button { width: 100%; }
+  .realtor-manage-heading { display: block; }
+  .realtor-property-form .form-row { display: block; }
+  body.realtor-admin.change-list #result_list { display: block; }
+  body.realtor-admin.change-list #result_list thead { display: none; }
+  body.realtor-admin.change-list #result_list tbody,
+  body.realtor-admin.change-list #result_list tr,
+  body.realtor-admin.change-list #result_list td,
+  body.realtor-admin.change-list #result_list th { display: block; width: 100%; }
+  .realtor-listing-card { grid-template-columns: 1fr; }
+  .realtor-listing-image { width: 100%; height: 180px; }
+}

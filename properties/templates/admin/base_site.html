@@ -1,10 +1,14 @@
 {% extends "admin/base_site.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
 
 {% block branding %}
-<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></div>
+<div id="site-name">
+  <a class="realtor-admin-brand" href="{% url 'admin:index' %}" aria-label="CK Real Estate administration dashboard">
+    <img src="{% static 'landing/logo.png' %}" alt="CK Real Estate">
+  </a>
+</div>
 {% if user.is_anonymous %}
   {% include "admin/color_theme_toggle.html" %}
 {% endif %}
@@ -31,3 +35,10 @@
     </form>
     {% include "admin/color_theme_toggle.html" %}
 {% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'properties/css/realtor_admin.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} realtor-admin{% endblock %}
