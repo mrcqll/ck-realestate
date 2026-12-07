@@ -404,3 +404,44 @@ class RealtorFlowTests(PropertyTestMixin, TestCase):
         listing.refresh_from_db()
         self.assertEqual(listing.street_address, "6 Edited Street")
         self.assertEqual(listing.photos.count(), 4)
+
+        
+
+class RealtorPortalLoginTests(TestCase):
+    password = "Testing-a-secure-password-74"
+
+    @classmethod
+    def setUpTestData(cls):
+        User = get_user_model()
+        cls.allowed = User.objects.create_user("allowed", password=cls.password, is_staff=True)
+        cls.allowed.user_permissions.add(
+            Permission.objects.get(codename="view_property", content_type__app_label="properties")
+        )
+        cls.no_permission = User.objects.create_user(
+            "nopermission", password=cls.password, is_staff=True
+        )
+
+    def portal_login(self, username):
+        return self.client.post(
+            reverse("realtor_login"), {"username": username, "password": self.password}
+        )
+
+    def test_staff_with_view_property_reaches_dashboard(self):
+        response = self.portal_login("allowed")
+
+        self.assertRedirects(response, reverse("realtor_dashboard"))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.allowed.pk)
+
+    def test_staff_without_view_property_cannot_sign_in(self):
+        response = self.portal_login("nopermission")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Unable to sign in with those credentials.")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_signed_in_staff_without_view_property_is_not_sent_to_dashboard(self):
+        self.client.force_login(self.no_permission)
+
+        response = self.client.get(reverse("realtor_login"))
+
+        self.assertEqual(response.status_code, 200)

@@ -5,6 +5,12 @@ from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
 GENERIC_ERROR = "Unable to sign in with those credentials."
+DASHBOARD_PERMISSION = "properties.view_property"
+
+
+def can_use_dashboard(user):
+    """Same rule the dashboard enforces: staff who can view properties."""
+    return user.is_staff and user.has_perm(DASHBOARD_PERMISSION)
 
 
 class RealtorLoginForm(AuthenticationForm):
@@ -12,12 +18,12 @@ class RealtorLoginForm(AuthenticationForm):
 
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
-        if not user.is_staff:
+        if not can_use_dashboard(user):
             raise ValidationError(GENERIC_ERROR, code="invalid_login")
 
 
 def realtor_login(request):
-    if request.user.is_authenticated and request.user.is_staff:
+    if request.user.is_authenticated and can_use_dashboard(request.user):
         return redirect("realtor_dashboard")
 
     form = RealtorLoginForm(request, data=request.POST or None)
