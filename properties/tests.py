@@ -316,17 +316,21 @@ class AddPropertyFormTests(PropertyTestMixin, TestCase):
         response = self.client.get(reverse("add_listing"))
         self.assertEqual(response.status_code, 302)
 
-    def test_realtor_can_add_property_through_view(self):
+    def test_realtor_with_only_add_permission_is_sent_to_an_accessible_page(self):
         self.owner.user_permissions.add(Permission.objects.get(codename="add_property"))
         self.client.force_login(self.owner)
 
         response = self.client.post(
-            reverse("add_listing"), {**self.form_data(), **self.photo_files()}
+            reverse("add_listing"), {**self.form_data(), **self.photo_files()}, follow=True
         )
 
-        self.assertRedirects(response, reverse("manage_listings"), fetch_redirect_response=False)
+        # assertRedirects also checks that the page we land on loads (200, not 403)
+        self.assertRedirects(response, reverse("add_listing"))
         self.assertEqual(Property.objects.count(), 1)
         self.assertEqual(PropertyPhoto.objects.count(), 4)
+        self.assertIn(
+            "Property added successfully.", [str(m) for m in response.context["messages"]]
+        )
 
 
 class RealtorFlowTests(PropertyTestMixin, TestCase):
@@ -334,6 +338,14 @@ class RealtorFlowTests(PropertyTestMixin, TestCase):
         for codename in ("view_property", "add_property", "change_property", "delete_property"):
             self.owner.user_permissions.add(Permission.objects.get(codename=codename))
         self.client.force_login(self.owner)
+
+    def test_realtor_who_can_view_listings_is_sent_to_manage_listings_after_adding(self):
+        response = self.client.post(
+            reverse("add_listing"), {**self.form_data(), **self.photo_files()}, follow=True
+        )
+
+        self.assertRedirects(response, reverse("manage_listings"))
+        self.assertEqual(Property.objects.count(), 1)
 
     def test_dashboard_has_four_actions(self):
         response = self.client.get(reverse("realtor_dashboard"))

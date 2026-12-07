@@ -51,7 +51,9 @@ def add_listing(request):
         if form.is_valid():
             form.save()
             messages.success(request, "Property added successfully.")
-            return redirect("manage_listings")
+            if request.user.has_perm("properties.view_property"):
+                return redirect("manage_listings")
+            return redirect("add_listing")
     else:
         form = PropertyForm(user=request.user)
     return render(request, "properties/add_listing.html", {"form": form, "editing": False})
