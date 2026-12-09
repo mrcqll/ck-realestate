@@ -64,7 +64,11 @@ class Property(models.Model):
     def save(self, *args, **kwargs):
         if self.status != self.Status.AVAILABLE or not self.is_visible:
             self.is_featured = False
-        self.full_clean()
+        # Listings migrated from the old Listing table have no ZIP code. Don't let
+        # that block saves such as Feature or Remove. New listings still need a ZIP,
+        # and the edit form still requires one.
+        legacy_without_zip = self.pk is not None and not self.postal_code
+        self.full_clean(exclude=["postal_code"] if legacy_without_zip else None)
         with transaction.atomic():
             if self.is_featured:
                 Property.objects.select_for_update().exclude(pk=self.pk).update(is_featured=False)

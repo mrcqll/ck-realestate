@@ -1,6 +1,15 @@
 import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
+from django.db.migrations.exceptions import IrreversibleError
+
+
+def refuse_rollback(apps, schema_editor):
+    raise IrreversibleError(
+        "Cannot roll back past properties 0005: it drops the legacy Listing table, "
+        "and rolling back would recreate that table empty. "
+        "Restore a database backup taken before this migration instead."
+    )
 
 
 class Migration(migrations.Migration):
@@ -19,4 +28,8 @@ class Migration(migrations.Migration):
         migrations.DeleteModel(
             name='Listing',
         ),
+        # Keep this last. Django undoes operations in reverse order, so on a
+        # rollback this runs first and stops it before the empty Listing table
+        # is recreated.
+        migrations.RunPython(migrations.RunPython.noop, refuse_rollback),
     ]

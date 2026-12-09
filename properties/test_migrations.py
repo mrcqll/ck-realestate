@@ -1,13 +1,19 @@
 import tempfile
+from contextlib import contextmanager
 from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
-from django.db import connection
+from django.db import connection, migrations
+from django.db.migrations.exceptions import IrreversibleError
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TransactionTestCase, override_settings
+from django.urls import reverse
+
+from properties.models import Property as LiveProperty
 
 
 class ListingToPropertyMigrationTests(TransactionTestCase):
@@ -20,6 +26,18 @@ class ListingToPropertyMigrationTests(TransactionTestCase):
     ]
     migrate_to = [('properties', '0005_finalize_property_schema')]
 
+    @contextmanager
+    def rollback_allowed(self, executor):
+        """Switch off 0005's rollback guard so setUp can recreate develop's schema."""
+        migration = executor.loader.get_migration('properties', '0005_finalize_property_schema')
+        guard = next(op for op in migration.operations if isinstance(op, migrations.RunPython))
+        original = guard.reverse_code
+        guard.reverse_code = migrations.RunPython.noop
+        try:
+            yield
+        finally:
+            guard.reverse_code = original
+
     def setUp(self):
         super().setUp()
         media = tempfile.TemporaryDirectory()
@@ -29,7 +47,8 @@ class ListingToPropertyMigrationTests(TransactionTestCase):
         self.addCleanup(media_override.disable)
 
         executor = MigrationExecutor(connection)
-        executor.migrate(self.migrate_from)
+        with self.rollback_allowed(executor):
+            executor.migrate(self.migrate_from)
         old_apps = executor.loader.project_state(self.migrate_from).apps
 
         ContentType = old_apps.get_model('contenttypes', 'ContentType')
@@ -77,6 +96,17 @@ class ListingToPropertyMigrationTests(TransactionTestCase):
         executor.migrate(executor.loader.graph.leaf_nodes())
         super().tearDown()
 
+    def test_rollback_past_the_final_migration_is_refused(self):
+        executor = MigrationExecutor(connection)
+        executor.loader.build_graph()
+
+        with self.assertRaises(IrreversibleError):
+            executor.migrate([('properties', '0004_copy_listings_to_property')])
+
+        self.assertNotIn('properties_listing', connection.introspection.table_names())
+        Property = self.new_apps.get_model('properties', 'Property')
+        self.assertEqual(Property.objects.count(), 2)
+
     def test_listings_become_properties(self):
         Property = self.new_apps.get_model('properties', 'Property')
         self.assertEqual(Property.objects.count(), 2)
@@ -113,3 +143,31 @@ class ListingToPropertyMigrationTests(TransactionTestCase):
         self.assertTrue(realtor.has_perm('properties.view_property'))  # via group
         self.assertTrue(realtor.has_perm('properties.change_property'))  # direct user permission
         self.assertFalse(realtor.has_perm('properties.delete_property'))
+
+    def test_feature_and_remove_work_on_a_migrated_listing_without_a_zip_code(self):
+        listing = LiveProperty.objects.get(street_address='9 Missing Photo Ln')
+        self.assertEqual(listing.postal_code, '')
+        self.client.force_login(get_user_model().objects.get(username='admin'))
+
+        response = self.client.post(reverse('feature_listing', args=[listing.pk]))
+        self.assertRedirects(response, reverse('manage_listings'), fetch_redirect_response=False)
+        listing.refresh_from_db()
+        self.assertTrue(listing.is_featured)
+
+        response = self.client.post(reverse('remove_listing', args=[listing.pk]))
+        self.assertRedirects(response, reverse('manage_listings'), fetch_redirect_response=False)
+        listing.refresh_from_db()
+        self.assertFalse(listing.is_visible)
+
+    def test_new_listings_still_require_a_zip_code(self):
+        existing = LiveProperty.objects.get(street_address='123 Test St')
+
+        with self.assertRaises(ValidationError):
+            LiveProperty.objects.create(
+                created_by_admin=existing.created_by_admin,
+                property_type=existing.property_type,
+                neighborhood=existing.neighborhood,
+                street_address='1 New Street', city='Omaha', state='NE', postal_code='',
+                price=Decimal('100000.00'), description='No ZIP on purpose',
+                bedrooms=1, bathrooms=1, garage_parking_spaces=1,
+            )

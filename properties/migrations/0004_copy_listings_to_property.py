@@ -176,7 +176,7 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # Reversing is a no-op: the copied rows disappear when 0003 is reversed,
-        # and the original Listing rows are restored by reversing 0005.
+        # Reversing is a no-op. This is safe because 0005 refuses to roll back,
+        # so the original Listing rows are never dropped by a rollback.
         migrations.RunPython(copy_listings_to_properties, migrations.RunPython.noop),
     ]
