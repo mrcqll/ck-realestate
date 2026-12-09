@@ -19,7 +19,11 @@
       <a href="#realtor">Realtor Profile</a>
       <a href="#omaha">Omaha</a>
     </nav>
-    <a class="button login" href="{% url 'admin:login' %}">Realtor Login</a>
+    {% if user.is_staff %}
+      <a class="button login" href="{% url 'realtor_dashboard' %}">Realtor Dashboard</a>
+    {% else %}
+      <a class="button login" href="{% url 'realtor_login' %}">Realtor Login</a>
+    {% endif %}
   </header>
 
   <main id="home">
@@ -49,25 +53,24 @@
       <h2 id="featured-title">Featured Property</h2>
       {% if featured %}
       <div class="featured">
-        {% if featured.photo_1 %}
-        <img src="{{ featured.photo_1.url }}" alt="Exterior of {{ featured.address }}" loading="lazy">
-        {% endif %}
+        {% for photo in featured.photos.all|slice:":1" %}
+        <img src="{% url 'property_photo' photo.pk %}" alt="{{ photo.alt_text|default:featured.street_address }}" loading="lazy">
+        {% endfor %}
         <div>
-          <h3>{{ featured.address }}</h3>
+          <h3>{{ featured.street_address }}, {{ featured.city }}, {{ featured.state }} {{ featured.postal_code }}</h3>
           <p class="price">${{ featured.price|floatformat:"0" }}</p>
-          <p>{{ featured.features|default:"Property details available" }}</p>
+          <p>{{ featured.bedrooms }} Beds | {{ featured.bathrooms|floatformat:"-1" }} Baths | {{ featured.garage_parking_spaces }} Garage</p>
+          <p>{% for feature in featured.features.all %}{{ feature.feature_name }}{% if not forloop.last %} | {% endif %}{% empty %}Property details available{% endfor %}</p>
           <p class="status">{{ featured.get_status_display }}</p>
           <details>
             <summary class="button">View Full Details</summary>
             <div class="property-details">
               <p>{{ featured.description }}</p>
-              {% if featured.photo_2 or featured.photo_3 or featured.photo_4 %}
               <div class="photo-grid">
-                {% if featured.photo_2 %}<img src="{{ featured.photo_2.url }}" alt="Additional view of {{ featured.address }}" loading="lazy">{% endif %}
-                {% if featured.photo_3 %}<img src="{{ featured.photo_3.url }}" alt="Additional view of {{ featured.address }}" loading="lazy">{% endif %}
-                {% if featured.photo_4 %}<img src="{{ featured.photo_4.url }}" alt="Additional view of {{ featured.address }}" loading="lazy">{% endif %}
+                {% for photo in featured.photos.all|slice:"1:" %}
+                <img src="{% url 'property_photo' photo.pk %}" alt="{{ photo.alt_text|default:'Additional view of the property' }}" loading="lazy">
+                {% endfor %}
               </div>
-              {% endif %}
             </div>
           </details>
         </div>

@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CK Real Estate{% endblock %}</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #04123f;
+      --navy-btn: #0a2a66;
+      --teal: #0b7a6a;
+      --yellow: #ffd60a;
+      --bg: #f4f8fc;
+      --border: #d5deea;
+      --ink: #0b1b4d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif; background: var(--bg); color: #1d2a44; }
+
+    .site-header { background: var(--navy); display: flex; align-items: center; justify-content: space-between; padding: 8px 20px; gap: 16px; }
+    .brand img { height: 34px; display: block; }
+    .site-header nav { display: flex; gap: 22px; }
+    .site-header nav a { color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+    .login { background: var(--yellow); color: var(--navy); font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 6px; text-decoration: none; white-space: nowrap; }
+
+    main { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; }
+    h1 { color: var(--ink); font-size: 26px; margin: 8px 0 4px; }
+    h2 { color: var(--ink); font-size: 16px; margin: 18px 0 8px; }
+    .lead { font-size: 13px; color: #33415f; margin: 0 0 16px; }
+
+    .btn { display: inline-block; font: inherit; font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; text-decoration: none; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-navy { background: var(--navy-btn); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy-btn); border-color: var(--border); }
+    .btn-sm { font-size: 11px; padding: 5px 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row form { margin: 0; }
+
+    .msg { font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 6px; }
+    .msg.ok { background: #e3f4ec; color: #0a6b45; }
+    .msg.err { background: #fde8ea; color: #a1182b; }
+
+    .listing { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+    .listing-title { font-size: 13px; font-weight: 700; color: #111; margin-bottom: 8px; }
+    .listing-title span.plain { font-weight: 400; }
+    .featured-label { background: #fdeea0; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 400; margin-left: 6px; }
+
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(10, 30, 70, .12); }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px 16px; margin-bottom: 14px; }
+    .span-6 { grid-column: span 6; }
+    .span-3 { grid-column: span 3; }
+    .field { margin-bottom: 14px; }
+    .grid .field { margin-bottom: 0; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .field input[type=text], .field input[type=number], .field select, .field textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; font: inherit; font-size: 13px; color: #1d2a44;
+    }
+    .field select[multiple] { padding: 4px; }
+    .errorlist { color: #b00020; font-size: 12px; margin: 4px 0 0; padding-left: 16px; }
+
+    .featured-box { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #fff6cf; border: 1px solid #e8d77c; border-radius: 6px; padding: 8px 12px; margin-bottom: 18px; font-size: 13px; }
+    .featured-box strong { color: var(--ink); }
+    .featured-box small { color: #555; }
+
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .photo-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .photo-card .field { margin-bottom: 8px; }
+
+    .actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .actions .btn { text-transform: uppercase; font-size: 12px; letter-spacing: .02em; }
+
+    footer { text-align: center; font-size: 12px; color: #4a5875; padding: 18px; }
+
+    @media (max-width: 720px) {
+      .site-header nav { display: none; }
+      .grid > * { grid-column: span 12; }
+      .photo-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'home' %}"><img src="{% static 'landing/logo.png' %}" alt="CK Real Estate home"></a>
+    <nav aria-label="Main navigation">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'home' %}#listings">Listings</a>
+      <a href="{% url 'home' %}#realtor">Realtor Profile</a>
+      <a href="{% url 'home' %}#omaha">Omaha</a>
+    </nav>
+    {% if user.is_staff %}
+      <a class="login" href="{% url 'realtor_dashboard' %}">&#128100; Realtor Dashboard</a>
+    {% else %}
+      <a class="login" href="{% url 'realtor_login' %}">&#128100; Realtor Login</a>
+    {% endif %}
+  </header>
+
+  <main>
+    {% for message in messages %}
+      <p class="msg {% if message.tags == 'error' %}err{% else %}ok{% endif %}">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>CK Real Estate · Team 5 · Interactive demonstration website</footer>
+</body>
+</html>

@@ -28,8 +28,8 @@ class Command(BaseCommand):
 
         permissions = set(Permission.objects.filter(
             content_type__app_label="properties",
-            content_type__model="listing",
-            codename__in=("view_listing", "add_listing", "change_listing", "delete_listing"),
+            content_type__model="property",
+            codename__in=("view_property", "add_property", "change_property", "delete_property"),
         ))
         if len(permissions) != 4:
             raise CommandError("Run migrations before seeding the demo realtor.")
