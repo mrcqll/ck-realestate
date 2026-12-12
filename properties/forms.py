@@ -112,3 +112,49 @@ class PropertyForm(forms.ModelForm):
                 existing[number].alt_text = alt_text
                 existing[number].save(update_fields=["alt_text"])
         return listing
+
+
+class GeneralInquiryForm(forms.Form):
+    visitor_name = forms.CharField(
+        max_length=120,
+        label="Full name",
+        widget=forms.TextInput(attrs={"placeholder": "Full name"}),
+    )
+    email = forms.EmailField(
+        label="Email address",
+        widget=forms.EmailInput(attrs={"placeholder": "Email address"}),
+    )
+    phone = forms.CharField(
+        max_length=30,
+        required=False,
+        label="Phone number (optional)",
+        widget=forms.TextInput(attrs={"placeholder": "Phone number"}),
+    )
+    message = forms.CharField(
+        label="Message",
+        min_length=10,
+        widget=forms.Textarea(attrs={
+            "rows": 5,
+            "placeholder": "I would like to learn more about your real estate services.",
+        }),
+    )
+
+    def clean_visitor_name(self):
+        name = self.cleaned_data["visitor_name"].strip()
+        if len(name) < 2:
+            raise ValidationError("Enter your full name.")
+        return name
+
+    def clean_phone(self):
+        phone = self.cleaned_data["phone"].strip()
+        if phone:
+            digits = "".join(character for character in phone if character.isdigit())
+            if len(digits) < 7 or len(digits) > 15:
+                raise ValidationError("Enter a valid phone number.")
+        return phone
+
+    def clean_message(self):
+        message = self.cleaned_data["message"].strip()
+        if len(message) < 10:
+            raise ValidationError("Enter a message of at least 10 characters.")
+        return message

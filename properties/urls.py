@@ -12,4 +12,6 @@ urlpatterns = [
     path("listings/<int:pk>/feature/", views.feature_listing, name="feature_listing"),
     path("listings/<int:pk>/remove/", views.remove_listing, name="remove_listing"),
     path("photos/<int:photo_id>/", views.property_photo, name="property_photo"),
+    path("realtor/profile/", views.realtor_profile, name="realtor_profile"),
+    path("listings/", views.public_listings, name="public_listings"),
 ]

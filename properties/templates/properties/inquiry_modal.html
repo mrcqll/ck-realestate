@@ -1,0 +1,45 @@
+<dialog class="inquiry-dialog" id="inquiry-dialog" {% if inquiry_failed %}data-open-errors="true"{% endif %}>
+  <form method="post" class="inquiry-form" novalidate>
+    {% csrf_token %}
+    <div class="inquiry-dialog-header">
+      <h2>Request Information</h2>
+      <button type="button" class="inquiry-close" aria-label="Close inquiry form">&times;</button>
+    </div>
+    <div class="inquiry-dialog-body">
+      {% if inquiry_sent %}
+      <p class="inquiry-success" role="status">Your inquiry was submitted successfully.</p>
+      {% endif %}
+      {% if inquiry_form.errors %}
+      <p class="inquiry-error" role="alert">Please correct the fields below.</p>
+      {% endif %}
+
+      {% for field in inquiry_form %}
+      <div class="inquiry-field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% for error in field.errors %}<p class="inquiry-field-error">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      <button class="btn btn-teal inquiry-submit" type="submit">Submit Inquiry</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  const dialog = document.getElementById('inquiry-dialog');
+  if (!dialog) return;
+  document.querySelectorAll('.inquiry-open').forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      const first = dialog.querySelector('input');
+      if (first) first.focus();
+    });
+  });
+  const close = dialog.querySelector('.inquiry-close');
+  if (close) close.addEventListener('click', function () { dialog.close(); });
+  if (dialog.dataset.openErrors === 'true') {
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+  }
+})();
+</script>

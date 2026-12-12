@@ -15,8 +15,8 @@
     </a>
     <nav aria-label="Main navigation">
       <a href="#home">Home</a>
-      <a href="#listings">Listings</a>
-      <a href="#realtor">Realtor Profile</a>
+      <a href="{% url 'public_listings' %}">Listings</a>
+      <a href="{% url 'realtor_profile' %}">Realtor Profile</a>
       <a href="#omaha">Omaha</a>
     </nav>
     {% if user.is_staff %}
@@ -62,17 +62,19 @@
           <p>{{ featured.bedrooms }} Beds | {{ featured.bathrooms|floatformat:"-1" }} Baths | {{ featured.garage_parking_spaces }} Garage</p>
           <p>{% for feature in featured.features.all %}{{ feature.feature_name }}{% if not forloop.last %} | {% endif %}{% empty %}Property details available{% endfor %}</p>
           <p class="status">{{ featured.get_status_display }}</p>
-          <details>
-            <summary class="button">View Full Details</summary>
-            <div class="property-details">
-              <p>{{ featured.description }}</p>
-              <div class="photo-grid">
-                {% for photo in featured.photos.all|slice:"1:" %}
-                <img src="{% url 'property_photo' photo.pk %}" alt="{{ photo.alt_text|default:'Additional view of the property' }}" loading="lazy">
-                {% endfor %}
+          <div class="featured-actions">
+            <details class="featured-details">
+              <summary class="button featured-details-button">View Details &amp; 4 Photos</summary>
+              <div class="property-details">
+                <p>{{ featured.description }}</p>
+                <div class="photo-grid">
+                  {% for photo in featured.photos.all|slice:"1:" %}
+                  <img src="{% url 'property_photo' photo.pk %}" alt="{{ photo.alt_text|default:'Additional view of the property' }}" loading="lazy">
+                  {% endfor %}
+                </div>
               </div>
-            </div>
-          </details>
+            </details>
+          </div>
         </div>
       </div>
       {% else %}
@@ -85,6 +87,7 @@
         <h2 id="realtor-title">Meet Carlos Kosala</h2>
         <p class="muted">Owner &amp; Realtor, CK Real Estate</p>
         <p>Carlos helps Omaha-area buyers and sellers explore neighborhoods, compare homes, and discuss their real estate needs.</p>
+        <a class="button" href="{% url 'realtor_profile' %}">Contact CK Real Estate</a>
       </section>
       <section class="panel omaha" id="omaha" aria-labelledby="omaha-title">
         <img src="{% static "landing/omaha_hero.png" %}" alt="Omaha skyline" loading="lazy">
@@ -96,6 +99,8 @@
       </section>
     </div>
   </main>
+
+  {% include "properties/inquiry_modal.html" %}
 
   <footer>CK Real Estate · Omaha, Nebraska</footer>
 </body>
