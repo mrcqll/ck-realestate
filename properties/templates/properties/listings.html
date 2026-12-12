@@ -1,0 +1,75 @@
+{% extends "properties/base.html" %}
+
+{% block title %}Explore Omaha Properties - CK Real Estate{% endblock %}
+
+{% block content %}
+<h1>Explore Omaha Properties</h1>
+<p class="lead">Search by home type, neighborhood, or price range.</p>
+
+<form method="get" class="grid">
+  <div class="span-6">
+    <div class="field">
+      <label for="property-type">Home type</label>
+      <select id="property-type" name="property_type">
+        <option value="">All home types</option>
+        {% for property_type in property_types %}
+        <option value="{{ property_type.type_name }}" {% if selected_property_type == property_type.type_name %}selected{% endif %}>{{ property_type.type_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="span-6">
+    <div class="field">
+      <label for="neighborhood">Neighborhood</label>
+      <select id="neighborhood" name="neighborhood">
+        <option value="">All neighborhoods</option>
+        {% for neighborhood in neighborhoods %}
+        <option value="{{ neighborhood.neighborhood_name }}" {% if selected_neighborhood == neighborhood.neighborhood_name %}selected{% endif %}>{{ neighborhood.neighborhood_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="span-6">
+    <div class="field">
+      <label for="price">Price range</label>
+      <select id="price" name="price">
+        <option value="">All prices</option>
+        <option value="under300" {% if selected_price == "under300" %}selected{% endif %}>Under $300,000</option>
+        <option value="300to500" {% if selected_price == "300to500" %}selected{% endif %}>$300,000 - $499,999</option>
+        <option value="500plus" {% if selected_price == "500plus" %}selected{% endif %}>$500,000 and above</option>
+      </select>
+    </div>
+  </div>
+  <div class="span-6 actions" style="justify-content:flex-start;align-self:end">
+    <button class="btn btn-navy" type="submit">Search Properties</button>
+    <a class="btn btn-outline" href="{% url 'public_listings' %}">Clear Filters</a>
+  </div>
+</form>
+
+<p class="lead">Showing {{ listings|length }} of {{ listings|length }} properties</p>
+
+<div class="public-listing-grid">
+  {% for listing in listings %}
+  <article class="public-listing-card">
+    {% with first=listing.photos.all|first %}
+      {% if first %}
+      <img src="{% url 'property_photo' first.pk %}" alt="{{ first.alt_text|default:listing.street_address }}">
+      {% endif %}
+    {% endwith %}
+    <h2>{{ listing.street_address }}</h2>
+    <p>{{ listing.neighborhood.neighborhood_name }} · {{ listing.property_type.type_name }}</p>
+    <p class="public-listing-price">${{ listing.price|floatformat:"0" }}</p>
+    <p class="public-listing-status">{{ listing.get_status_display }}</p>
+    <p>{{ listing.bedrooms }} Beds · {{ listing.bathrooms|floatformat:"-1" }} Baths</p>
+    <div class="listing-card-actions">
+      <button class="btn btn-navy" type="button">View Details &amp; 4 Photos</button>
+      <button class="btn btn-teal inquiry-open" type="button">Request Information</button>
+    </div>
+  </article>
+  {% empty %}
+  <p class="panel">No public properties match these filters.</p>
+  {% endfor %}
+</div>
+
+{% include "properties/inquiry_modal.html" %}
+{% endblock %}

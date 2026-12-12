@@ -1,0 +1,223 @@
+{% extends "properties/base.html" %}
+
+{% block title %}Realtor Profile - CK Real Estate{% endblock %}
+
+{% block content %}
+<style>
+.profile-card {
+  background: #fff;
+  border: 1px solid #d5deea;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(10,30,70,.14);
+  padding: 28px;
+}
+.profile-header {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #d5deea;
+}
+.profile-avatar {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #08306d;
+  color: #fff;
+  border: 2px solid #0b7a6a;
+  font-size: 38px;
+  font-weight: 800;
+}
+.profile-kicker {
+  margin: 0 0 6px;
+  color: #0b7a6a;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.profile-header h1 { margin: 0 0 8px; }
+.profile-title { margin: 0 0 8px; font-weight: 800; }
+.profile-intro { margin: 0; }
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
+  gap: 28px;
+  padding-top: 24px;
+}
+.profile-about h2, .profile-contact h2 { margin-top: 0; }
+.profile-help { margin: 16px 0 0; }
+.profile-help ul { margin: 8px 0 0; padding-left: 22px; }
+.profile-help li { margin: 8px 0; }
+.profile-contact {
+  padding: 22px;
+  border: 1px solid #dce5ef;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.profile-contact > p { margin: 6px 0 14px; }
+.profile-contact strong { display: block; margin-top: 12px; }
+.profile-actions { display: grid; gap: 10px; margin-top: 18px; }
+.profile-actions .btn { text-align: center; }
+.profile-inquiry-dialog {
+  width: min(520px, calc(100% - 32px));
+  border: 1px solid #d5deea;
+  border-radius: 12px;
+  padding: 0;
+  color: #091a3e;
+  box-shadow: 0 20px 60px rgba(4,18,63,.28);
+}
+.profile-inquiry-dialog::backdrop { background: rgba(4,18,63,.58); }
+.profile-form {
+  margin: 0;
+}
+.profile-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid #d5deea;
+}
+.profile-form-header h2 { margin: 0; }
+.profile-form-close {
+  border: 0;
+  background: transparent;
+  color: #091a3e;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.profile-form-body { padding: 20px 22px 22px; }
+.profile-form .field { margin-bottom: 12px; }
+.profile-form .field label { color: #091a3e; }
+.profile-form input,
+.profile-form textarea {
+  color: #111;
+  background: #fff;
+}
+.profile-form .btn { width: 100%; }
+.profile-note { color: #5d6b7d; font-size: 12px; }
+.profile-confirmation {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid #b9dfce;
+  border-radius: 8px;
+  background: #edf8f3;
+  color: #0a6541;
+  font-weight: 700;
+}
+@media (max-width: 720px) {
+  .profile-card { padding: 18px; }
+  .profile-header { grid-template-columns: 84px 1fr; gap: 16px; }
+  .profile-avatar { width: 84px; height: 84px; font-size: 30px; }
+  .profile-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<section class="profile-card" aria-labelledby="profile-title">
+  {% if messages %}
+    {% for message in messages %}
+      <p class="profile-confirmation" role="status">{{ message }}</p>
+    {% endfor %}
+  {% endif %}
+
+  <div class="profile-header">
+    <div class="profile-avatar" aria-hidden="true">CK</div>
+    <div>
+      <p class="profile-kicker">Meet your Omaha real estate professional</p>
+      <h1 id="profile-title">Carlos Kosala</h1>
+      <p class="profile-title">Owner &amp; Realtor · CK Real Estate</p>
+      <p class="profile-intro">Serving homebuyers and sellers in the Omaha area, Nebraska</p>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+    <div class="profile-about">
+      <h2>About Carlos</h2>
+      <p>Carlos Kosala owns and operates CK Real Estate, an Omaha-area real estate brokerage. He helps prospective buyers explore local homes, compare property options, and reach out about listings that interest them.</p>
+      <p>Whether you are beginning your home search or looking for information about a specific property, CK Real Estate offers a direct contact point for your questions and requests.</p>
+
+      <div class="profile-help">
+        <h2>How Carlos Can Help</h2>
+        <ul>
+          <li>Explore available properties and Omaha neighborhoods</li>
+          <li>Request information about a home</li>
+          <li>Ask about property showings</li>
+          <li>Discuss your homebuying or selling needs</li>
+        </ul>
+      </div>
+    </div>
+
+    <aside class="profile-contact">
+      <h2>Connect with Carlos</h2>
+      <p>Have a question about an Omaha property? Contact CK Real Estate to start a conversation.</p>
+      <strong>Office:</strong>
+      <p>Omaha area, Nebraska</p>
+      <strong>Brokerage:</strong>
+      <p>CK Real Estate</p>
+
+      <div class="profile-actions">
+        <button class="btn btn-teal" type="button" id="show-inquiry-form">Contact CK Real Estate</button>
+        <a class="btn btn-navy" href="{% url 'home' %}#listings">Browse Available Listings</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<dialog class="profile-inquiry-dialog" id="profile-inquiry-dialog" {% if inquiry_form.errors %}data-validation-errors="true"{% endif %}>
+  <form class="profile-form" method="post" novalidate>
+    {% csrf_token %}
+    <div class="profile-form-header">
+      <h2>Request Information</h2>
+      <button class="profile-form-close" type="button" id="close-inquiry-form" aria-label="Close inquiry form">&times;</button>
+    </div>
+    <div class="profile-form-body">
+      {% if inquiry_sent %}<p class="profile-confirmation" role="status">Your inquiry was submitted successfully.</p>{% endif %}
+      {% if inquiry_form.non_field_errors %}{{ inquiry_form.non_field_errors }}{% endif %}
+      <div class="field">
+        {{ inquiry_form.visitor_name.label_tag }}
+        {{ inquiry_form.visitor_name }}
+        {{ inquiry_form.visitor_name.errors }}
+      </div>
+      <div class="field">
+        {{ inquiry_form.email.label_tag }}
+        {{ inquiry_form.email }}
+        {{ inquiry_form.email.errors }}
+      </div>
+      <div class="field">
+        {{ inquiry_form.phone.label_tag }}
+        {{ inquiry_form.phone }}
+        {{ inquiry_form.phone.errors }}
+      </div>
+      <div class="field">
+        {{ inquiry_form.message.label_tag }}
+        {{ inquiry_form.message }}
+        {{ inquiry_form.message.errors }}
+      </div>
+      <button class="btn btn-teal" type="submit">Submit Inquiry</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const inquiryDialog = document.getElementById("profile-inquiry-dialog");
+  const showInquiryForm = document.getElementById("show-inquiry-form");
+  const closeInquiryForm = document.getElementById("close-inquiry-form");
+  if (showInquiryForm && inquiryDialog) {
+    showInquiryForm.addEventListener("click", function () {
+      inquiryDialog.showModal();
+      const firstField = inquiryDialog.querySelector("input");
+      if (firstField) firstField.focus();
+    });
+  }
+  if (closeInquiryForm && inquiryDialog) {
+    closeInquiryForm.addEventListener("click", function () {
+      inquiryDialog.close();
+    });
+  }
+</script>
+{% endblock %}
