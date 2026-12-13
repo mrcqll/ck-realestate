@@ -62,54 +62,6 @@
 .profile-contact strong { display: block; margin-top: 12px; }
 .profile-actions { display: grid; gap: 10px; margin-top: 18px; }
 .profile-actions .btn { text-align: center; }
-.profile-inquiry-dialog {
-  width: min(520px, calc(100% - 32px));
-  border: 1px solid #d5deea;
-  border-radius: 12px;
-  padding: 0;
-  color: #091a3e;
-  box-shadow: 0 20px 60px rgba(4,18,63,.28);
-}
-.profile-inquiry-dialog::backdrop { background: rgba(4,18,63,.58); }
-.profile-form {
-  margin: 0;
-}
-.profile-form-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 22px;
-  border-bottom: 1px solid #d5deea;
-}
-.profile-form-header h2 { margin: 0; }
-.profile-form-close {
-  border: 0;
-  background: transparent;
-  color: #091a3e;
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-}
-.profile-form-body { padding: 20px 22px 22px; }
-.profile-form .field { margin-bottom: 12px; }
-.profile-form .field label { color: #091a3e; }
-.profile-form input,
-.profile-form textarea {
-  color: #111;
-  background: #fff;
-}
-.profile-form .btn { width: 100%; }
-.profile-note { color: #5d6b7d; font-size: 12px; }
-.profile-confirmation {
-  margin-bottom: 18px;
-  padding: 12px 14px;
-  border: 1px solid #b9dfce;
-  border-radius: 8px;
-  background: #edf8f3;
-  color: #0a6541;
-  font-weight: 700;
-}
 @media (max-width: 720px) {
   .profile-card { padding: 18px; }
   .profile-header { grid-template-columns: 84px 1fr; gap: 16px; }
@@ -161,63 +113,12 @@
       <p>CK Real Estate</p>
 
       <div class="profile-actions">
-        <button class="btn btn-teal" type="button" id="show-inquiry-form">Contact CK Real Estate</button>
-        <a class="btn btn-navy" href="{% url 'home' %}#listings">Browse Available Listings</a>
+        <button class="btn btn-teal inquiry-open" type="button">Contact CK Real Estate</button>
+        <a class="btn btn-navy" href="{% url 'public_listings' %}">Browse Available Listings</a>
       </div>
     </aside>
   </div>
 </section>
 
-<dialog class="profile-inquiry-dialog" id="profile-inquiry-dialog" {% if inquiry_form.errors %}data-validation-errors="true"{% endif %}>
-  <form class="profile-form" method="post" novalidate>
-    {% csrf_token %}
-    <div class="profile-form-header">
-      <h2>Request Information</h2>
-      <button class="profile-form-close" type="button" id="close-inquiry-form" aria-label="Close inquiry form">&times;</button>
-    </div>
-    <div class="profile-form-body">
-      {% if inquiry_sent %}<p class="profile-confirmation" role="status">Your inquiry was submitted successfully.</p>{% endif %}
-      {% if inquiry_form.non_field_errors %}{{ inquiry_form.non_field_errors }}{% endif %}
-      <div class="field">
-        {{ inquiry_form.visitor_name.label_tag }}
-        {{ inquiry_form.visitor_name }}
-        {{ inquiry_form.visitor_name.errors }}
-      </div>
-      <div class="field">
-        {{ inquiry_form.email.label_tag }}
-        {{ inquiry_form.email }}
-        {{ inquiry_form.email.errors }}
-      </div>
-      <div class="field">
-        {{ inquiry_form.phone.label_tag }}
-        {{ inquiry_form.phone }}
-        {{ inquiry_form.phone.errors }}
-      </div>
-      <div class="field">
-        {{ inquiry_form.message.label_tag }}
-        {{ inquiry_form.message }}
-        {{ inquiry_form.message.errors }}
-      </div>
-      <button class="btn btn-teal" type="submit">Submit Inquiry</button>
-    </div>
-  </form>
-</dialog>
-
-<script>
-  const inquiryDialog = document.getElementById("profile-inquiry-dialog");
-  const showInquiryForm = document.getElementById("show-inquiry-form");
-  const closeInquiryForm = document.getElementById("close-inquiry-form");
-  if (showInquiryForm && inquiryDialog) {
-    showInquiryForm.addEventListener("click", function () {
-      inquiryDialog.showModal();
-      const firstField = inquiryDialog.querySelector("input");
-      if (firstField) firstField.focus();
-    });
-  }
-  if (closeInquiryForm && inquiryDialog) {
-    closeInquiryForm.addEventListener("click", function () {
-      inquiryDialog.close();
-    });
-  }
-</script>
+{% include "properties/inquiry_modal.html" %}
 {% endblock %}

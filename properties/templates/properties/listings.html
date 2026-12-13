@@ -46,7 +46,7 @@
   </div>
 </form>
 
-<p class="lead">Showing {{ listings|length }} of {{ listings|length }} properties</p>
+<p class="lead">Showing {{ listings|length }} of {{ total_properties }} properties</p>
 
 <div class="public-listing-grid">
   {% for listing in listings %}
@@ -62,8 +62,8 @@
     <p class="public-listing-status">{{ listing.get_status_display }}</p>
     <p>{{ listing.bedrooms }} Beds · {{ listing.bathrooms|floatformat:"-1" }} Baths</p>
     <div class="listing-card-actions">
-      <button class="btn btn-navy" type="button">View Details &amp; 4 Photos</button>
-      <button class="btn btn-teal inquiry-open" type="button">Request Information</button>
+      <a class="btn btn-navy" href="{% url 'property_details' listing.pk %}">View Details &amp; Photos</a>
+      <a class="btn btn-teal" href="{% url 'property_details' listing.pk %}?inquiry=1">Request Information</a>
     </div>
   </article>
   {% empty %}
@@ -71,5 +71,4 @@
   {% endfor %}
 </div>
 
-{% include "properties/inquiry_modal.html" %}
 {% endblock %}

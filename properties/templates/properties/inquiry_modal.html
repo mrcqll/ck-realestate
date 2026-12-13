@@ -1,13 +1,15 @@
-<dialog class="inquiry-dialog" id="inquiry-dialog" {% if inquiry_failed %}data-open-errors="true"{% endif %}>
+<dialog class="inquiry-dialog" id="inquiry-dialog" aria-labelledby="inquiry-title" {% if open_inquiry %}data-open="true"{% endif %}>
   <form method="post" class="inquiry-form" novalidate>
     {% csrf_token %}
     <div class="inquiry-dialog-header">
-      <h2>Request Information</h2>
+      <h2 id="inquiry-title">Request Information</h2>
       <button type="button" class="inquiry-close" aria-label="Close inquiry form">&times;</button>
     </div>
     <div class="inquiry-dialog-body">
-      {% if inquiry_sent %}
-      <p class="inquiry-success" role="status">Your inquiry was submitted successfully.</p>
+      {% if listing %}<p><strong>{{ listing.street_address }}</strong></p>{% endif %}
+      <p>This demo validates the form only. It does not save or send your inquiry.</p>
+      {% if inquiry_valid %}
+      <p class="inquiry-success" role="status">Your entries passed validation.</p>
       {% endif %}
       {% if inquiry_form.errors %}
       <p class="inquiry-error" role="alert">Please correct the fields below.</p>
@@ -20,7 +22,7 @@
         {% for error in field.errors %}<p class="inquiry-field-error">{{ error }}</p>{% endfor %}
       </div>
       {% endfor %}
-      <button class="btn btn-teal inquiry-submit" type="submit">Submit Inquiry</button>
+      <button class="btn btn-teal inquiry-submit" type="submit">Validate Demo Inquiry</button>
     </div>
   </form>
 </dialog>
@@ -32,13 +34,13 @@
   document.querySelectorAll('.inquiry-open').forEach(function (button) {
     button.addEventListener('click', function () {
       if (typeof dialog.showModal === 'function') dialog.showModal();
-      const first = dialog.querySelector('input');
+      const first = dialog.querySelector('input:not([type=hidden])');
       if (first) first.focus();
     });
   });
   const close = dialog.querySelector('.inquiry-close');
   if (close) close.addEventListener('click', function () { dialog.close(); });
-  if (dialog.dataset.openErrors === 'true') {
+  if (dialog.dataset.open === 'true') {
     if (typeof dialog.showModal === 'function') dialog.showModal();
   }
 })();

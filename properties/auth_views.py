@@ -26,7 +26,7 @@ def realtor_login(request):
     if request.user.is_authenticated and can_use_dashboard(request.user):
         return redirect("realtor_dashboard")
 
-    form = RealtorLoginForm(request, data=request.POST or None)
+    form = RealtorLoginForm(request, data=request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         login(request, form.get_user())
         next_url = request.POST.get("next", "")

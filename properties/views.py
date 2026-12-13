@@ -6,7 +6,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import permission_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_safe
 from django.views.static import serve
 
 from .forms import GeneralInquiryForm, PropertyForm
@@ -15,8 +15,8 @@ from .models import Neighborhood, Property, PropertyPhoto, PropertyType
 realtor_required = partial(staff_member_required, login_url="realtor_login")
 
 
+@require_safe
 def home(request):
-    inquiry_form, inquiry_sent, inquiry_failed = process_general_inquiry(request)
     featured = (
         Property.objects.filter(
             is_featured=True, status=Property.Status.AVAILABLE, is_visible=True
@@ -28,9 +28,6 @@ def home(request):
     return render(request, "properties/home.html", {
         "logged_out": request.GET.get("logged_out") == "1",
         "featured": featured,
-        "inquiry_form": inquiry_form,
-        "inquiry_sent": inquiry_sent,
-        "inquiry_failed": inquiry_failed,
     })
 
 
@@ -117,17 +114,17 @@ def listing_media(request, path):
 
 
 def realtor_profile(request):
-    inquiry_form, inquiry_sent, inquiry_failed = process_general_inquiry(request)
-    return render(request, "properties/realtor_profile.html", {
-        "inquiry_form": inquiry_form,
-        "inquiry_sent": inquiry_sent,
-        "inquiry_failed": inquiry_failed,
-    })
+    return render(request, "properties/realtor_profile.html", inquiry_context(request))
 
 
+@require_safe
 def public_listings(request):
-    inquiry_form, inquiry_sent, inquiry_failed = process_general_inquiry(request)
-    listings = Property.objects.filter(is_visible=True).select_related("property_type", "neighborhood").prefetch_related("photos", "features").order_by("-created_at")
+    public_properties = Property.objects.filter(is_visible=True)
+    listings = (
+        public_properties.select_related("property_type", "neighborhood")
+        .prefetch_related("photos")
+        .order_by("-created_at")
+    )
 
     property_type = request.GET.get("property_type", "")
     neighborhood = request.GET.get("neighborhood", "")
@@ -145,9 +142,7 @@ def public_listings(request):
 
     return render(request, "properties/listings.html", {
         "listings": listings,
-        "inquiry_form": inquiry_form,
-        "inquiry_sent": inquiry_sent,
-        "inquiry_failed": inquiry_failed,
+        "total_properties": public_properties.count(),
         "property_types": PropertyType.objects.order_by("type_name"),
         "neighborhoods": Neighborhood.objects.order_by("neighborhood_name"),
         "selected_property_type": property_type,
@@ -156,13 +151,23 @@ def public_listings(request):
     })
 
 
-def process_general_inquiry(request):
-    if request.method != "POST":
-        return GeneralInquiryForm(), False, False
+def property_details(request, pk):
+    listing = get_object_or_404(
+        Property.objects.select_related("property_type", "neighborhood")
+        .prefetch_related("photos", "features"),
+        pk=pk,
+        is_visible=True,
+    )
+    context = inquiry_context(request)
+    if request.GET.get("inquiry") == "1":
+        context["open_inquiry"] = True
+    return render(request, "properties/property_details.html", {"listing": listing, **context})
 
-    inquiry_form = GeneralInquiryForm(request.POST)
-    if not inquiry_form.is_valid():
-        return inquiry_form, False, True
 
-    # UI demonstration: validate and confirm the request without storing or emailing it.
-    return GeneralInquiryForm(), True, False
+def inquiry_context(request):
+    form = GeneralInquiryForm(request.POST if request.method == "POST" else None)
+    return {
+        "inquiry_form": form,
+        "inquiry_valid": form.is_bound and form.is_valid(),
+        "open_inquiry": form.is_bound,
+    }

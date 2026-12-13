@@ -32,7 +32,7 @@
     <img class="hero" src="{% static "landing/hero.png" %}" alt="Front of a two-story home at dusk">
 
     <nav class="services" aria-label="Real estate services">
-      <a href="#listings">
+      <a href="{% url 'public_listings' %}">
         <span class="service-icon search" aria-hidden="true"></span>
         <strong>Search Properties</strong>
         <span>Find homes that fit your needs.</span>
@@ -63,17 +63,7 @@
           <p>{% for feature in featured.features.all %}{{ feature.feature_name }}{% if not forloop.last %} | {% endif %}{% empty %}Property details available{% endfor %}</p>
           <p class="status">{{ featured.get_status_display }}</p>
           <div class="featured-actions">
-            <details class="featured-details">
-              <summary class="button featured-details-button">View Details &amp; 4 Photos</summary>
-              <div class="property-details">
-                <p>{{ featured.description }}</p>
-                <div class="photo-grid">
-                  {% for photo in featured.photos.all|slice:"1:" %}
-                  <img src="{% url 'property_photo' photo.pk %}" alt="{{ photo.alt_text|default:'Additional view of the property' }}" loading="lazy">
-                  {% endfor %}
-                </div>
-              </div>
-            </details>
+            <a class="button featured-details-button" href="{% url 'property_details' featured.pk %}">View Details &amp; Photos</a>
           </div>
         </div>
       </div>
@@ -99,8 +89,6 @@
       </section>
     </div>
   </main>
-
-  {% include "properties/inquiry_modal.html" %}
 
   <footer>CK Real Estate · Omaha, Nebraska</footer>
 </body>
