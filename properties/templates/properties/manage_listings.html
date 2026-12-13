@@ -1,0 +1,33 @@
+{% extends "properties/base.html" %}
+{% block title %}Manage Property Listings - CK Real Estate{% endblock %}
+{% block content %}
+  <h1>Manage Property Listings</h1>
+  <p class="lead">Edit property details, feature a property on the homepage, or remove a listing.</p>
+
+  {% for listing in listings %}
+    <div class="listing">
+      <div class="listing-title">
+        {{ listing.street_address }} <span class="plain">· ${{ listing.price|floatformat:"0" }} · {{ listing.get_status_display }}</span>
+        {% if listing.is_featured %}<span class="featured-label">Featured</span>{% endif %}
+      </div>
+      <div class="row">
+        <a class="btn btn-sm btn-navy" href="{% url 'edit_listing' listing.pk %}">Edit</a>
+        <form method="post" action="{% url 'feature_listing' listing.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline" type="submit">Feature on Homepage</button>
+        </form>
+        <form method="post" action="{% url 'remove_listing' listing.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline" type="submit">Remove</button>
+        </form>
+      </div>
+    </div>
+  {% empty %}
+    <p class="lead">No properties yet.</p>
+  {% endfor %}
+
+  <div class="row" style="margin-top:16px">
+    <a class="btn btn-teal" href="{% url 'add_listing' %}">Add New Property</a>
+    <a class="btn btn-outline" href="{% url 'realtor_dashboard' %}">Back to Realtor Dashboard</a>
+  </div>
+{% endblock %}

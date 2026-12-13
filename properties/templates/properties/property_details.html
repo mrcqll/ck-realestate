@@ -1,0 +1,24 @@
+{% extends "properties/base.html" %}
+
+{% block title %}{{ listing.street_address }} - CK Real Estate{% endblock %}
+
+{% block content %}
+<a href="{% url 'public_listings' %}">Back to Listings</a>
+<h1>{{ listing.street_address }}</h1>
+<p>{{ listing.city }}, {{ listing.state }} {{ listing.postal_code }}</p>
+<p>{{ listing.neighborhood }} · {{ listing.property_type }}</p>
+<p class="public-listing-price">${{ listing.price|floatformat:"0" }}</p>
+<p class="public-listing-status">{{ listing.get_status_display }}</p>
+<p>{{ listing.bedrooms }} Beds · {{ listing.bathrooms|floatformat:"-1" }} Baths · {{ listing.garage_parking_spaces }} Garage</p>
+<p>{{ listing.description|linebreaksbr }}</p>
+{% if listing.features.all %}
+<p>{{ listing.features.all|join:" · " }}</p>
+{% endif %}
+<div class="photo-grid">
+  {% for photo in listing.photos.all %}
+  <img src="{% url 'property_photo' photo.pk %}" alt="{{ photo.alt_text|default:listing.street_address }}">
+  {% endfor %}
+</div>
+<p><button class="btn btn-teal inquiry-open" type="button">Request Information</button></p>
+{% include "properties/inquiry_modal.html" %}
+{% endblock %}

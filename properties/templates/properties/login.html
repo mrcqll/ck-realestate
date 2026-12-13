@@ -1,0 +1,21 @@
+{% extends "properties/base.html" %}
+{% block title %}Realtor Sign In - CK Real Estate{% endblock %}
+{% block content %}
+  <style>
+    .signin { max-width: 380px; margin: 40px auto; }
+    .signin input[type=text], .signin input[type=password] {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 13px;
+    }
+    .signin h1 { font-size: 22px; margin: 0 0 4px; }
+  </style>
+  <form class="panel signin" method="post" novalidate>
+    {% csrf_token %}
+    <h1>Realtor Sign In</h1>
+    <p class="lead">Secure access for authorized administrators</p>
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ form.non_field_errors }}
+    {% include "properties/_field.html" with field=form.username %}
+    {% include "properties/_field.html" with field=form.password %}
+    <button class="btn btn-teal" type="submit">Sign In to Realtor Dashboard</button>
+  </form>
+{% endblock %}

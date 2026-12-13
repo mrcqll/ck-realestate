@@ -1,43 +1,173 @@
+from functools import partial
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import permission_required
-from django.conf import settings
-from django.http import HttpResponse
-from django.shortcuts import redirect, render
-from django.urls import reverse
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST, require_safe
 from django.views.static import serve
 
-from .forms import ListingForm
+from .forms import GeneralInquiryForm, PropertyForm
+from .models import Neighborhood, Property, PropertyPhoto, PropertyType
+
+realtor_required = partial(staff_member_required, login_url="realtor_login")
 
 
+@require_safe
 def home(request):
-    logout_message = (
-        "<p role=\"status\">You have been logged out.</p>"
-        if request.GET.get("logged_out") == "1"
-        else ""
+    featured = (
+        Property.objects.filter(
+            is_featured=True, status=Property.Status.AVAILABLE, is_visible=True
+        )
+        .select_related("property_type", "neighborhood")
+        .prefetch_related("photos", "features")
+        .first()
     )
-    return HttpResponse(
-        "<h1>CK Realestate</h1><p>Local setup is working.</p>"
-        f"{logout_message}"
-        f'<a href="{reverse("admin:login")}">Realtor Login</a>'
-    )
+    return render(request, "properties/home.html", {
+        "logged_out": request.GET.get("logged_out") == "1",
+        "featured": featured,
+    })
 
 
-@staff_member_required
-@permission_required("properties.add_listing", raise_exception=True)
+@realtor_required
+@permission_required("properties.view_property", raise_exception=True)
+def realtor_dashboard(request):
+    return render(request, "properties/dashboard.html")
+
+
+@realtor_required
+@permission_required("properties.view_property", raise_exception=True)
+def manage_listings(request):
+    listings = Property.objects.filter(is_visible=True).order_by("-created_at")
+    return render(request, "properties/manage_listings.html", {"listings": listings})
+
+
+@realtor_required
+@permission_required("properties.add_property", raise_exception=True)
 def add_listing(request):
     if request.method == "POST":
-        form = ListingForm(request.POST, request.FILES)
+        form = PropertyForm(request.POST, request.FILES, user=request.user)
         if form.is_valid():
             form.save()
-            messages.success(request, "Listing added successfully.")
+            messages.success(request, "Property added successfully.")
+            if request.user.has_perm("properties.view_property"):
+                return redirect("manage_listings")
             return redirect("add_listing")
     else:
-        form = ListingForm()
-    return render(request, "properties/add_listing.html", {"form": form})
+        form = PropertyForm(user=request.user)
+    return render(request, "properties/add_listing.html", {"form": form, "editing": False})
 
 
-@staff_member_required
-@permission_required("properties.view_listing", raise_exception=True)
+@realtor_required
+@permission_required("properties.change_property", raise_exception=True)
+def edit_listing(request, pk):
+    listing = get_object_or_404(Property, pk=pk, is_visible=True)
+    if request.method == "POST":
+        form = PropertyForm(request.POST, request.FILES, instance=listing, user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Property updated successfully.")
+            return redirect("manage_listings")
+    else:
+        form = PropertyForm(instance=listing, user=request.user)
+    return render(request, "properties/add_listing.html", {"form": form, "editing": True})
+
+
+@require_POST
+@realtor_required
+@permission_required("properties.change_property", raise_exception=True)
+def feature_listing(request, pk):
+    listing = get_object_or_404(Property, pk=pk, is_visible=True)
+    if listing.status != Property.Status.AVAILABLE:
+        messages.error(request, "Only Available properties can be featured on the homepage.")
+    else:
+        listing.is_featured = True
+        listing.save()
+        messages.success(request, f"{listing.street_address} is now featured on the homepage.")
+    return redirect("manage_listings")
+
+
+@require_POST
+@realtor_required
+@permission_required("properties.delete_property", raise_exception=True)
+def remove_listing(request, pk):
+    listing = get_object_or_404(Property, pk=pk, is_visible=True)
+    listing.is_visible = False  # soft delete: the record stays in the database
+    listing.save()
+    messages.success(request, f"{listing.street_address} was removed from the website.")
+    return redirect("manage_listings")
+
+
+def property_photo(request, photo_id):
+    photo = get_object_or_404(PropertyPhoto.objects.select_related("property"), pk=photo_id)
+    if not photo.property.is_visible and not request.user.is_staff:
+        raise Http404
+    return HttpResponse(bytes(photo.photo_data), content_type=photo.photo_mime_type)
+
+
+@realtor_required
+@permission_required("properties.view_property", raise_exception=True)
 def listing_media(request, path):
     return serve(request, path, document_root=settings.MEDIA_ROOT, show_indexes=False)
+
+
+def realtor_profile(request):
+    return render(request, "properties/realtor_profile.html", inquiry_context(request))
+
+
+@require_safe
+def public_listings(request):
+    public_properties = Property.objects.filter(is_visible=True)
+    listings = (
+        public_properties.select_related("property_type", "neighborhood")
+        .prefetch_related("photos")
+        .order_by("-created_at")
+    )
+
+    property_type = request.GET.get("property_type", "")
+    neighborhood = request.GET.get("neighborhood", "")
+    price = request.GET.get("price", "")
+    if property_type:
+        listings = listings.filter(property_type__type_name=property_type)
+    if neighborhood:
+        listings = listings.filter(neighborhood__neighborhood_name=neighborhood)
+    if price == "under300":
+        listings = listings.filter(price__lt=300000)
+    elif price == "300to500":
+        listings = listings.filter(price__gte=300000, price__lt=500000)
+    elif price == "500plus":
+        listings = listings.filter(price__gte=500000)
+
+    return render(request, "properties/listings.html", {
+        "listings": listings,
+        "total_properties": public_properties.count(),
+        "property_types": PropertyType.objects.order_by("type_name"),
+        "neighborhoods": Neighborhood.objects.order_by("neighborhood_name"),
+        "selected_property_type": property_type,
+        "selected_neighborhood": neighborhood,
+        "selected_price": price,
+    })
+
+
+def property_details(request, pk):
+    listing = get_object_or_404(
+        Property.objects.select_related("property_type", "neighborhood")
+        .prefetch_related("photos", "features"),
+        pk=pk,
+        is_visible=True,
+    )
+    context = inquiry_context(request)
+    if request.GET.get("inquiry") == "1":
+        context["open_inquiry"] = True
+    return render(request, "properties/property_details.html", {"listing": listing, **context})
+
+
+def inquiry_context(request):
+    form = GeneralInquiryForm(request.POST if request.method == "POST" else None)
+    return {
+        "inquiry_form": form,
+        "inquiry_valid": form.is_bound and form.is_valid(),
+        "open_inquiry": form.is_bound,
+    }
