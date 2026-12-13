@@ -6,15 +6,16 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import permission_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_safe
 from django.views.static import serve
 
-from .forms import PropertyForm
-from .models import Property, PropertyPhoto
+from .forms import GeneralInquiryForm, PropertyForm
+from .models import Neighborhood, Property, PropertyPhoto, PropertyType
 
 realtor_required = partial(staff_member_required, login_url="realtor_login")
 
 
+@require_safe
 def home(request):
     featured = (
         Property.objects.filter(
@@ -110,3 +111,63 @@ def property_photo(request, photo_id):
 @permission_required("properties.view_property", raise_exception=True)
 def listing_media(request, path):
     return serve(request, path, document_root=settings.MEDIA_ROOT, show_indexes=False)
+
+
+def realtor_profile(request):
+    return render(request, "properties/realtor_profile.html", inquiry_context(request))
+
+
+@require_safe
+def public_listings(request):
+    public_properties = Property.objects.filter(is_visible=True)
+    listings = (
+        public_properties.select_related("property_type", "neighborhood")
+        .prefetch_related("photos")
+        .order_by("-created_at")
+    )
+
+    property_type = request.GET.get("property_type", "")
+    neighborhood = request.GET.get("neighborhood", "")
+    price = request.GET.get("price", "")
+    if property_type:
+        listings = listings.filter(property_type__type_name=property_type)
+    if neighborhood:
+        listings = listings.filter(neighborhood__neighborhood_name=neighborhood)
+    if price == "under300":
+        listings = listings.filter(price__lt=300000)
+    elif price == "300to500":
+        listings = listings.filter(price__gte=300000, price__lt=500000)
+    elif price == "500plus":
+        listings = listings.filter(price__gte=500000)
+
+    return render(request, "properties/listings.html", {
+        "listings": listings,
+        "total_properties": public_properties.count(),
+        "property_types": PropertyType.objects.order_by("type_name"),
+        "neighborhoods": Neighborhood.objects.order_by("neighborhood_name"),
+        "selected_property_type": property_type,
+        "selected_neighborhood": neighborhood,
+        "selected_price": price,
+    })
+
+
+def property_details(request, pk):
+    listing = get_object_or_404(
+        Property.objects.select_related("property_type", "neighborhood")
+        .prefetch_related("photos", "features"),
+        pk=pk,
+        is_visible=True,
+    )
+    context = inquiry_context(request)
+    if request.GET.get("inquiry") == "1":
+        context["open_inquiry"] = True
+    return render(request, "properties/property_details.html", {"listing": listing, **context})
+
+
+def inquiry_context(request):
+    form = GeneralInquiryForm(request.POST if request.method == "POST" else None)
+    return {
+        "inquiry_form": form,
+        "inquiry_valid": form.is_bound and form.is_valid(),
+        "open_inquiry": form.is_bound,
+    }

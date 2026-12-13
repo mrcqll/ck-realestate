@@ -189,8 +189,8 @@ class PropertyTestMixin:
     @classmethod
     def setUpTestData(cls):
         cls.owner = get_user_model().objects.create_user("owner", password=cls.password, is_staff=True)
-        cls.property_type = PropertyType.objects.create(type_name="Ranch")
-        cls.neighborhood = Neighborhood.objects.create(neighborhood_name="Benson")
+        cls.property_type = PropertyType.objects.get(type_name="Ranch")
+        cls.neighborhood = Neighborhood.objects.get(neighborhood_name="Benson")
 
     def make_property(self, street_address, **overrides):
         values = {
@@ -316,6 +316,15 @@ class AddPropertyFormTests(PropertyTestMixin, TestCase):
         response = self.client.get(reverse("add_listing"))
         self.assertEqual(response.status_code, 302)
 
+    def test_view_only_realtor_cannot_open_or_submit_add_property(self):
+        self.owner.user_permissions.add(Permission.objects.get(codename="view_property"))
+        self.client.force_login(self.owner)
+
+        url = reverse("add_listing")
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url, self.form_data()).status_code, 403)
+        self.assertFalse(Property.objects.exists())
+
     def test_realtor_with_only_add_permission_is_sent_to_an_accessible_page(self):
         self.owner.user_permissions.add(Permission.objects.get(codename="add_property"))
         self.client.force_login(self.owner)
@@ -431,6 +440,11 @@ class RealtorPortalLoginTests(TestCase):
 
         self.assertRedirects(response, reverse("realtor_dashboard"))
         self.assertEqual(int(self.client.session["_auth_user_id"]), self.allowed.pk)
+
+    def test_empty_submission_has_required_field_errors(self):
+        response = self.client.post(reverse("realtor_login"))
+        self.assertFormError(response.context["form"], "username", "This field is required.")
+        self.assertFormError(response.context["form"], "password", "This field is required.")
 
     def test_staff_without_view_property_cannot_sign_in(self):
         response = self.portal_login("nopermission")

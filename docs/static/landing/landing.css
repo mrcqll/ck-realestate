@@ -75,6 +75,7 @@ main { width: min(100% - 2rem, 1170px); margin: 2rem auto 0; }
 .status { color: var(--green); font-weight: 700; }
 .divider { color: var(--muted); padding: 0 .25rem; }
 summary.button { display: list-item; width: fit-content; list-style-position: inside; }
+.featured-actions { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; margin-top: 12px; }
 .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; }
 .photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; }
 .local-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
